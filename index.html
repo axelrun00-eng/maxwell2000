@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>:: MAXWELL [26.3] :: Официальный сайт сервера ::</title>
     <style>
-        /* Ретро-фон в стиле сайтов 2005-2010 годов */
         body {
             margin: 0;
             padding: 15px;
@@ -23,7 +22,6 @@
             text-align: center;
         }
 
-        /* Главная таблица-контейнер в духе Web 1.0 */
         .main-wrapper {
             max-width: 680px;
             margin: 10px auto;
@@ -33,7 +31,6 @@
             padding: 8px;
         }
 
-        /* Бегущая строка сверху */
         .top-marquee {
             background-color: #000000;
             border: 2px inset #666666;
@@ -45,7 +42,6 @@
             font-weight: bold;
         }
 
-        /* Шапка в стиле блока земли с травой */
         .header {
             background-color: #4d3319;
             border-top: 14px solid #59a82d;
@@ -65,7 +61,6 @@
             letter-spacing: 5px;
         }
 
-        /* Панель заголовка окна как в старой Windows */
         .win-title {
             background: linear-gradient(90deg, #1b4d1b, #3a7a3a);
             color: #ffffff;
@@ -77,7 +72,6 @@
             letter-spacing: 1px;
         }
 
-        /* Олдскульные блоки-окна */
         .win-box {
             background-color: #1f1f1f;
             border: 3px outset #5c5c5c;
@@ -88,7 +82,6 @@
             padding: 12px;
         }
 
-        /* IP-адрес */
         .ip-screen {
             background-color: #000000;
             border: 2px inset #666666;
@@ -104,7 +97,6 @@
             word-break: break-all;
         }
 
-        /* Грубые 3D-кнопки */
         .retro-btn {
             display: inline-block;
             margin-top: 6px;
@@ -135,7 +127,6 @@
             font-size: 12px;
         }
 
-        /* Таблица мониторинга */
         .mon-table {
             width: 100%;
             border-collapse: collapse;
@@ -161,7 +152,6 @@
             font-weight: bold;
         }
 
-        /* Полоска онлайна */
         .progress-bg {
             width: 100%;
             height: 14px;
@@ -197,7 +187,6 @@
             margin: 2px;
         }
 
-        /* Блок про правила в телеге */
         .tg-rules-box {
             background-color: #141414;
             border: 2px inset #555555;
@@ -216,7 +205,6 @@
             color: #ffff55;
         }
 
-        /* Подвал и ретро-кнопки 88x31 */
         .footer {
             margin-top: 10px;
             padding: 8px;
@@ -249,17 +237,14 @@
 <body>
 
     <div class="main-wrapper">
-        <!-- Бегущая строка -->
         <div class="top-marquee">
             <marquee scrollamount="5">+++ СЕРВЕР MAXWELL [MINECRAFT 26.3] +++ ЗАХОДИ ИГРАТЬ ПРЯМО СЕЙЧАС! +++ ВСЕ НОВОСТИ И ПРАВИЛА В НАШЕМ TELEGRAM КАНАЛЕ! +++</marquee>
         </div>
 
-        <!-- Шапка -->
         <div class="header">
             <h1>MAXWELL</h1>
         </div>
 
-        <!-- Окно подключения -->
         <div class="win-box">
             <div class="win-title">:: ПОДКЛЮЧЕНИЕ К СЕРВЕРУ (ВЕРСИЯ 26.3)</div>
             <div class="win-content">
@@ -272,7 +257,6 @@
             </div>
         </div>
 
-        <!-- Окно мониторинга -->
         <div class="win-box">
             <div class="win-title">:: МОНИТОРИНГ СЕРВЕРА В РЕАЛЬНОМ ВРЕМЕНИ</div>
             <div class="win-content">
@@ -293,6 +277,10 @@
                         <td class="mon-label">ОПИСАНИЕ (MOTD):</td>
                         <td class="mon-val" id="mon-motd" style="color: #cccccc;">Загрузка...</td>
                     </tr>
+                    <tr>
+                        <td class="mon-label">ПОРТ / ОТЛАДКА:</td>
+                        <td class="mon-val" id="mon-debug" style="color: #888888;">-</td>
+                    </tr>
                 </table>
 
                 <div class="progress-bg">
@@ -307,7 +295,6 @@
             </div>
         </div>
 
-        <!-- Окно правил -->
         <div class="win-box">
             <div class="win-title">:: ПРАВИЛА ПРОЕКТА</div>
             <div class="win-content">
@@ -320,7 +307,6 @@
             </div>
         </div>
 
-        <!-- Олдскульный подвал с кнопками 88x31 -->
         <div class="footer">
             <div class="badges-row">
                 <span class="badge-88x31">MC 26.3</span>
@@ -332,14 +318,11 @@
         </div>
     </div>
 
-    <!-- Скрипты -->
     <script>
-        // Сборка ссылки на Telegram
         const tgUrl = 'https://' + 't.me/' + 'mackswell2000';
         document.getElementById('tg-rules-link').href = tgUrl;
         document.getElementById('tg-btn-link').href = tgUrl;
 
-        // Копирование IP
         function copyIP() {
             const ip = document.getElementById('server-ip').innerText;
             navigator.clipboard.writeText(ip).then(() => {
@@ -351,23 +334,27 @@
             });
         }
 
-        // Тот самый первый рабочий мониторинг через mcsrvstat
         function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
             const versionEl = document.getElementById('mon-version');
             const motdEl = document.getElementById('mon-motd');
+            const debugEl = document.getElementById('mon-debug');
             const barEl = document.getElementById('mon-bar');
             const listEl = document.getElementById('mon-player-list');
 
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
 
-            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me:34146';
+            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me';
 
             fetch(apiUrl)
                 .then(response => response.json())
                 .then(data => {
+                    const motdText = (data.motd && data.motd.clean) ? data.motd.clean.join(' ') : 'нет описания';
+                    debugEl.innerText = `online=${data.online} | port=${data.port || 'нет'}`;
+
+                    // Прямая проверка без лишних фильтров, как в самом первом коде
                     if (data.online) {
                         statusEl.style.color = '#00ff00';
                         statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
@@ -383,11 +370,7 @@
                             versionEl.innerText = data.version;
                         }
 
-                        if (data.motd && data.motd.clean) {
-                            motdEl.innerText = data.motd.clean.join(' ');
-                        } else {
-                            motdEl.innerText = 'Сервер Maxwell';
-                        }
+                        motdEl.innerText = motdText;
 
                         if (data.players && data.players.list && data.players.list.length > 0) {
                             const tags = data.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
@@ -402,14 +385,15 @@
                         statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
                         playersEl.innerText = '0 / 0';
                         versionEl.innerText = '26.3';
-                        motdEl.innerText = 'Сервер выключен на Aternos';
+                        motdEl.innerText = motdText;
                         barEl.style.width = '0%';
                         listEl.innerText = 'Список игроков: сервер выключен';
                     }
                 })
-                .catch(() => {
+                .catch(err => {
                     statusEl.style.color = '#aaaaaa';
                     statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
+                    debugEl.innerText = err.message;
                 });
         }
 
