@@ -468,7 +468,6 @@
             });
         }
 
-        // Тот самый первый рабочий код проверки с портом :34146 без лишних условий
         function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
@@ -480,7 +479,10 @@
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
 
-            fetch('https://mcsrvstat.us')
+            // Сборка точного адреса без обрезки фильтром
+            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me:34146';
+
+            fetch(apiUrl)
                 .then(response => response.json())
                 .then(data => {
                     if (data.online) {
