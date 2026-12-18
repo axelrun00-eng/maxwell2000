@@ -20,9 +20,91 @@
             font-family: 'Tahoma', 'Courier New', monospace;
             font-size: 13px;
             text-align: center;
+            overflow-x: hidden;
         }
 
+        /* Слой с летающими пчелками на заднем фоне */
+        .bees-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .mc-bee {
+            position: absolute;
+            width: 64px;
+            height: 64px;
+            image-rendering: pixelated;
+            opacity: 0.85;
+            filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.7));
+        }
+
+        /* Анимация крыльев */
+        .bee-wing {
+            animation: flap 0.15s infinite alternate;
+            transform-origin: center;
+        }
+
+        @keyframes flap {
+            from { transform: scaleY(1); }
+            to { transform: scaleY(0.3); }
+        }
+
+        /* Маршруты полета пчелок */
+        .bee-1 {
+            top: 12%;
+            left: -80px;
+            animation: flyRight 22s linear infinite, bob 1.8s ease-in-out infinite alternate;
+        }
+
+        .bee-2 {
+            top: 45%;
+            right: -80px;
+            transform: scaleX(-1);
+            animation: flyLeft 28s linear infinite, bob 2.1s ease-in-out infinite alternate;
+        }
+
+        .bee-3 {
+            top: 75%;
+            left: -80px;
+            width: 48px;
+            height: 48px;
+            animation: flyRight 19s linear 5s infinite, bob 1.5s ease-in-out infinite alternate;
+        }
+
+        .bee-4 {
+            top: 28%;
+            right: -80px;
+            width: 52px;
+            height: 52px;
+            transform: scaleX(-1);
+            animation: flyLeft 25s linear 9s infinite, bob 1.9s ease-in-out infinite alternate;
+        }
+
+        @keyframes flyRight {
+            0% { left: -90px; }
+            100% { left: calc(100% + 90px); }
+        }
+
+        @keyframes flyLeft {
+            0% { right: -90px; }
+            100% { right: calc(100% + 90px); }
+        }
+
+        @keyframes bob {
+            from { margin-top: -12px; }
+            to { margin-top: 12px; }
+        }
+
+        /* Главный контейнер поверх пчел */
         .main-wrapper {
+            position: relative;
+            z-index: 1;
             max-width: 680px;
             margin: 10px auto;
             background-color: #2b2b2b;
@@ -127,7 +209,6 @@
             font-size: 12px;
         }
 
-        /* Скриншот в олдскульной рамке */
         .screenshot-frame {
             background-color: #000000;
             border: 3px inset #666666;
@@ -260,6 +341,9 @@
 </head>
 <body>
 
+    <!-- Задний фон с пиксельными пчелками из Minecraft -->
+    <div class="bees-layer" id="bees-container"></div>
+
     <div class="main-wrapper">
         <div class="top-marquee">
             <marquee scrollamount="5">+++ СЕРВЕР MAXWELL [MINECRAFT 26.3] +++ ЗАХОДИ ИГРАТЬ ПРЯМО СЕЙЧАС! +++ ВСЕ НОВОСТИ И ПРАВИЛА В НАШЕМ TELEGRAM КАНАЛЕ! +++</marquee>
@@ -281,7 +365,7 @@
             </div>
         </div>
 
-        <!-- Новое окно со скриншотом -->
+        <!-- Скриншот -->
         <div class="win-box">
             <div class="win-title">:: СКРИНШОТ С СЕРВЕРА</div>
             <div class="win-content">
@@ -292,6 +376,7 @@
             </div>
         </div>
 
+        <!-- Мониторинг -->
         <div class="win-box">
             <div class="win-title">:: МОНИТОРИНГ СЕРВЕРА В РЕАЛЬНОМ ВРЕМЕНИ</div>
             <div class="win-content">
@@ -326,6 +411,7 @@
             </div>
         </div>
 
+        <!-- Правила -->
         <div class="win-box">
             <div class="win-title">:: ПРАВИЛА ПРОЕКТА</div>
             <div class="win-content">
@@ -350,6 +436,43 @@
     </div>
 
     <script>
+        // Генерация пиксельных пчелок из Minecraft на фон
+        const beeSvg = `
+            <svg viewBox="0 0 16 16" xmlns="http://w3.org" shape-rendering="crispEdges">
+                <!-- Усики -->
+                <rect x="12" y="4" width="2" height="1" fill="#222222"/>
+                <rect x="13" y="3" width="1" height="1" fill="#222222"/>
+                <rect x="12" y="6" width="2" height="1" fill="#222222"/>
+                <!-- Жало -->
+                <rect x="1" y="8" width="2" height="2" fill="#3a2a1d"/>
+                <!-- Тело пчелы -->
+                <rect x="3" y="5" width="10" height="7" fill="#f5c211"/>
+                <!-- Полоски -->
+                <rect x="4" y="5" width="2" height="7" fill="#3a2a1d"/>
+                <rect x="8" y="5" width="2" height="7" fill="#3a2a1d"/>
+                <!-- Глаз -->
+                <rect x="11" y="6" width="2" height="3" fill="#111111"/>
+                <rect x="11" y="6" width="1" height="1" fill="#55ffff"/>
+                <!-- Лапки -->
+                <rect x="5" y="12" width="1" height="2" fill="#3a2a1d"/>
+                <rect x="8" y="12" width="1" height="2" fill="#3a2a1d"/>
+                <rect x="11" y="12" width="1" height="2" fill="#3a2a1d"/>
+                <!-- Крылья -->
+                <g class="bee-wing">
+                    <rect x="5" y="2" width="5" height="3" fill="#e0f7fa" fill-opacity="0.85"/>
+                    <rect x="6" y="1" width="3" height="1" fill="#ffffff" fill-opacity="0.9"/>
+                </g>
+            </svg>
+        `;
+
+        const beesContainer = document.getElementById('bees-container');
+        ['bee-1', 'bee-2', 'bee-3', 'bee-4'].forEach(cls => {
+            const div = document.createElement('div');
+            div.className = 'mc-bee ' + cls;
+            div.innerHTML = beeSvg;
+            beesContainer.appendChild(div);
+        });
+
         const tgUrl = 'https://' + 't.me/' + 'mackswell2000';
         document.getElementById('tg-rules-link').href = tgUrl;
         document.getElementById('tg-btn-link').href = tgUrl;
