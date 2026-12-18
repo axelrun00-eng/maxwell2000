@@ -35,55 +35,75 @@
             overflow: hidden;
         }
 
-        .mc-bee {
+        /* Чистая пиксельная пчелка из Minecraft (без SVG) */
+        .pixel-bee {
             position: absolute;
-            width: 64px;
-            height: 64px;
-            image-rendering: pixelated;
-            opacity: 0.85;
-            filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.7));
+            width: 56px;
+            height: 40px;
+            background-color: #f5c211;
+            border: 3px solid #2b1d0e;
+            box-shadow: 
+                inset 12px 0 0 #3b2615,
+                inset 20px 0 0 #f5c211,
+                inset 30px 0 0 #3b2615,
+                4px 4px 0px rgba(0,0,0,0.7);
         }
 
-        /* Анимация крыльев */
-        .bee-wing {
-            animation: flap 0.15s infinite alternate;
-            transform-origin: center;
+        /* Глаз пчелы */
+        .pixel-bee::before {
+            content: '';
+            position: absolute;
+            right: 4px;
+            top: 8px;
+            width: 10px;
+            height: 12px;
+            background-color: #111111;
+            box-shadow: inset 3px 3px 0 #55ffff;
         }
 
-        @keyframes flap {
-            from { transform: scaleY(1); }
-            to { transform: scaleY(0.3); }
+        /* Крылья пчелы */
+        .pixel-bee::after {
+            content: '';
+            position: absolute;
+            top: -14px;
+            left: 14px;
+            width: 24px;
+            height: 12px;
+            background-color: rgba(224, 247, 250, 0.85);
+            border: 2px solid #88c0d0;
+            animation: wingFlap 0.12s infinite alternate;
         }
 
-        /* Маршруты полета пчелок */
+        @keyframes wingFlap {
+            from { transform: scaleY(1); top: -14px; }
+            to { transform: scaleY(0.35); top: -8px; }
+        }
+
+        /* Траектории полета пчелок */
         .bee-1 {
-            top: 12%;
+            top: 10%;
             left: -80px;
-            animation: flyRight 22s linear infinite, bob 1.8s ease-in-out infinite alternate;
+            animation: flyRight 20s linear infinite, bob 1.6s ease-in-out infinite alternate;
         }
 
         .bee-2 {
-            top: 45%;
+            top: 38%;
             right: -80px;
             transform: scaleX(-1);
-            animation: flyLeft 28s linear infinite, bob 2.1s ease-in-out infinite alternate;
+            animation: flyLeft 26s linear infinite, bob 2.0s ease-in-out infinite alternate;
         }
 
         .bee-3 {
-            top: 75%;
+            top: 68%;
             left: -80px;
-            width: 48px;
-            height: 48px;
-            animation: flyRight 19s linear 5s infinite, bob 1.5s ease-in-out infinite alternate;
+            animation: flyRight 18s linear 4s infinite, bob 1.4s ease-in-out infinite alternate;
         }
 
         .bee-4 {
-            top: 28%;
+            top: 85%;
             right: -80px;
-            width: 52px;
-            height: 52px;
             transform: scaleX(-1);
-            animation: flyLeft 25s linear 9s infinite, bob 1.9s ease-in-out infinite alternate;
+            animation: flyLeft 23s linear 7s infinite, bob 1.8s ease-in-out infinite alternate;
         }
 
         @keyframes flyRight {
@@ -97,11 +117,11 @@
         }
 
         @keyframes bob {
-            from { margin-top: -12px; }
-            to { margin-top: 12px; }
+            from { margin-top: -14px; }
+            to { margin-top: 14px; }
         }
 
-        /* Главный контейнер поверх пчел */
+        /* Главный контейнер поверх пчелок */
         .main-wrapper {
             position: relative;
             z-index: 1;
@@ -341,8 +361,13 @@
 </head>
 <body>
 
-    <!-- Задний фон с пиксельными пчелками из Minecraft -->
-    <div class="bees-layer" id="bees-container"></div>
+    <!-- Задний фон с пиксельными пчелками -->
+    <div class="bees-layer">
+        <div class="pixel-bee bee-1"></div>
+        <div class="pixel-bee bee-2"></div>
+        <div class="pixel-bee bee-3"></div>
+        <div class="pixel-bee bee-4"></div>
+    </div>
 
     <div class="main-wrapper">
         <div class="top-marquee">
@@ -436,43 +461,6 @@
     </div>
 
     <script>
-        // Генерация пиксельных пчелок из Minecraft на фон
-        const beeSvg = `
-            <svg viewBox="0 0 16 16" xmlns="http://w3.org" shape-rendering="crispEdges">
-                <!-- Усики -->
-                <rect x="12" y="4" width="2" height="1" fill="#222222"/>
-                <rect x="13" y="3" width="1" height="1" fill="#222222"/>
-                <rect x="12" y="6" width="2" height="1" fill="#222222"/>
-                <!-- Жало -->
-                <rect x="1" y="8" width="2" height="2" fill="#3a2a1d"/>
-                <!-- Тело пчелы -->
-                <rect x="3" y="5" width="10" height="7" fill="#f5c211"/>
-                <!-- Полоски -->
-                <rect x="4" y="5" width="2" height="7" fill="#3a2a1d"/>
-                <rect x="8" y="5" width="2" height="7" fill="#3a2a1d"/>
-                <!-- Глаз -->
-                <rect x="11" y="6" width="2" height="3" fill="#111111"/>
-                <rect x="11" y="6" width="1" height="1" fill="#55ffff"/>
-                <!-- Лапки -->
-                <rect x="5" y="12" width="1" height="2" fill="#3a2a1d"/>
-                <rect x="8" y="12" width="1" height="2" fill="#3a2a1d"/>
-                <rect x="11" y="12" width="1" height="2" fill="#3a2a1d"/>
-                <!-- Крылья -->
-                <g class="bee-wing">
-                    <rect x="5" y="2" width="5" height="3" fill="#e0f7fa" fill-opacity="0.85"/>
-                    <rect x="6" y="1" width="3" height="1" fill="#ffffff" fill-opacity="0.9"/>
-                </g>
-            </svg>
-        `;
-
-        const beesContainer = document.getElementById('bees-container');
-        ['bee-1', 'bee-2', 'bee-3', 'bee-4'].forEach(cls => {
-            const div = document.createElement('div');
-            div.className = 'mc-bee ' + cls;
-            div.innerHTML = beeSvg;
-            beesContainer.appendChild(div);
-        });
-
         const tgUrl = 'https://' + 't.me/' + 'mackswell2000';
         document.getElementById('tg-rules-link').href = tgUrl;
         document.getElementById('tg-btn-link').href = tgUrl;
@@ -488,7 +476,7 @@
             });
         }
 
-        function checkServer() {
+        async function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
             const versionEl = document.getElementById('mon-version');
@@ -499,54 +487,78 @@
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
 
-            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me:34146';
+            const domain = 'Macswell2000.aternos.me';
 
-            fetch(apiUrl)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.online) {
-                        statusEl.style.color = '#00ff00';
-                        statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
+            // Сначала проверяем через mcstatus.io (без старого порта, т.к. Aternos меняет порт при перезапуске)
+            try {
+                const res = await fetch('https://' + 'api.mcstatus.io/v2/status/java/' + domain);
+                const data = await res.json();
 
-                        const online = data.players ? data.players.online : 0;
-                        const max = data.players ? data.players.max : 20;
-                        playersEl.innerText = `${online} из ${max}`;
+                if (data.online && data.players && data.players.max > 0) {
+                    statusEl.style.color = '#00ff00';
+                    statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
 
-                        const percent = max > 0 ? Math.min(100, Math.round((online / max) * 100)) : 0;
-                        barEl.style.width = percent + '%';
+                    const online = data.players.online || 0;
+                    const max = data.players.max || 20;
+                    playersEl.innerText = `${online} из ${max}`;
 
-                        if (data.version) {
-                            versionEl.innerText = data.version;
-                        }
+                    const percent = Math.min(100, Math.round((online / max) * 100));
+                    barEl.style.width = percent + '%';
 
-                        if (data.motd && data.motd.clean) {
-                            motdEl.innerText = data.motd.clean.join(' ');
-                        } else {
-                            motdEl.innerText = 'Сервер Maxwell';
-                        }
+                    versionEl.innerText = (data.version && data.version.name_clean) ? data.version.name_clean : '26.3';
+                    motdEl.innerText = (data.motd && data.motd.clean) ? data.motd.clean : 'Сервер Maxwell';
 
-                        if (data.players && data.players.list && data.players.list.length > 0) {
-                            const tags = data.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
-                            listEl.innerHTML = 'Список игроков: ' + tags;
-                        } else if (online > 0) {
-                            listEl.innerText = 'Список игроков: скрыт настройками сервера';
-                        } else {
-                            listEl.innerText = 'Список игроков: сейчас никого нет';
-                        }
+                    if (data.players.list && data.players.list.length > 0) {
+                        const tags = data.players.list.map(p => `<span class="player-tag">${p.name_clean || p.name}</span>`).join('');
+                        listEl.innerHTML = 'Список игроков: ' + tags;
+                    } else if (online > 0) {
+                        listEl.innerText = 'Список игроков: скрыт настройками сервера';
                     } else {
-                        statusEl.style.color = '#ff5555';
-                        statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
-                        playersEl.innerText = '0 / 0';
-                        versionEl.innerText = '26.3';
-                        motdEl.innerText = 'Сервер выключен на Aternos';
-                        barEl.style.width = '0%';
-                        listEl.innerText = 'Список игроков: сервер выключен';
+                        listEl.innerText = 'Список игроков: сейчас никого нет';
                     }
-                })
-                .catch(() => {
-                    statusEl.style.color = '#aaaaaa';
-                    statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
-                });
+                    return;
+                }
+            } catch (e) {}
+
+            // Резервная проверка через mcsrvstat без жесткого порта
+            try {
+                const res2 = await fetch('https://' + 'api.mcsrvstat.us/3/' + domain);
+                const data2 = await res2.json();
+
+                if (data2.online && data2.players && data2.players.max > 0) {
+                    statusEl.style.color = '#00ff00';
+                    statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
+
+                    const online = data2.players.online || 0;
+                    const max = data2.players.max || 20;
+                    playersEl.innerText = `${online} из ${max}`;
+
+                    const percent = Math.min(100, Math.round((online / max) * 100));
+                    barEl.style.width = percent + '%';
+
+                    versionEl.innerText = data2.version || '26.3';
+                    motdEl.innerText = (data2.motd && data2.motd.clean) ? data2.motd.clean.join(' ') : 'Сервер Maxwell';
+
+                    if (data2.players.list && data2.players.list.length > 0) {
+                        const tags = data2.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
+                        listEl.innerHTML = 'Список игроков: ' + tags;
+                    } else if (online > 0) {
+                        listEl.innerText = 'Список игроков: скрыт настройками сервера';
+                    } else {
+                        listEl.innerText = 'Список игроков: сейчас никого нет';
+                    }
+                    return;
+                }
+            } catch (e) {}
+
+            // Если сервер реально выключен
+            statusEl.style.color = '#ff5555';
+            statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
+            playersEl.innerText = '0 / 0';
+            versionEl.innerText = '26.3';
+            motdEl.innerText = 'Сервер выключен на Aternos';
+            barEl.style.width = '0%';
+            listEl.innerText = 'Список игроков: сервер выключен';
         }
 
         checkServer();
