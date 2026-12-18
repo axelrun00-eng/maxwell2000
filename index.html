@@ -277,10 +277,6 @@
                         <td class="mon-label">ОПИСАНИЕ (MOTD):</td>
                         <td class="mon-val" id="mon-motd" style="color: #cccccc;">Загрузка...</td>
                     </tr>
-                    <tr>
-                        <td class="mon-label">ПОРТ / ОТЛАДКА:</td>
-                        <td class="mon-val" id="mon-debug" style="color: #888888;">-</td>
-                    </tr>
                 </table>
 
                 <div class="progress-bg">
@@ -334,27 +330,23 @@
             });
         }
 
+        // Оригинальный запрос с твоим портом :34146
         function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
             const versionEl = document.getElementById('mon-version');
             const motdEl = document.getElementById('mon-motd');
-            const debugEl = document.getElementById('mon-debug');
             const barEl = document.getElementById('mon-bar');
             const listEl = document.getElementById('mon-player-list');
 
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
 
-            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me';
+            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me:34146';
 
             fetch(apiUrl)
                 .then(response => response.json())
                 .then(data => {
-                    const motdText = (data.motd && data.motd.clean) ? data.motd.clean.join(' ') : 'нет описания';
-                    debugEl.innerText = `online=${data.online} | port=${data.port || 'нет'}`;
-
-                    // Прямая проверка без лишних фильтров, как в самом первом коде
                     if (data.online) {
                         statusEl.style.color = '#00ff00';
                         statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
@@ -370,7 +362,11 @@
                             versionEl.innerText = data.version;
                         }
 
-                        motdEl.innerText = motdText;
+                        if (data.motd && data.motd.clean) {
+                            motdEl.innerText = data.motd.clean.join(' ');
+                        } else {
+                            motdEl.innerText = 'Сервер Maxwell';
+                        }
 
                         if (data.players && data.players.list && data.players.list.length > 0) {
                             const tags = data.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
@@ -385,15 +381,14 @@
                         statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
                         playersEl.innerText = '0 / 0';
                         versionEl.innerText = '26.3';
-                        motdEl.innerText = motdText;
+                        motdEl.innerText = 'Сервер выключен на Aternos';
                         barEl.style.width = '0%';
                         listEl.innerText = 'Список игроков: сервер выключен';
                     }
                 })
-                .catch(err => {
+                .catch(() => {
                     statusEl.style.color = '#aaaaaa';
                     statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
-                    debugEl.innerText = err.message;
                 });
         }
 
