@@ -127,6 +127,30 @@
             font-size: 12px;
         }
 
+        /* Скриншот в олдскульной рамке */
+        .screenshot-frame {
+            background-color: #000000;
+            border: 3px inset #666666;
+            padding: 6px;
+            display: inline-block;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .screenshot-img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #333333;
+        }
+
+        .screenshot-caption {
+            margin-top: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #aaaaaa;
+        }
+
         .mon-table {
             width: 100%;
             border-collapse: collapse;
@@ -257,6 +281,17 @@
             </div>
         </div>
 
+        <!-- Новое окно со скриншотом -->
+        <div class="win-box">
+            <div class="win-title">:: СКРИНШОТ С СЕРВЕРА</div>
+            <div class="win-content">
+                <div class="screenshot-frame">
+                    <img src="screen.png" alt="Скриншот сервера Maxwell" class="screenshot-img" onerror="this.src='screen.jpg'; this.onerror=null;">
+                </div>
+                <div class="screenshot-caption">[ Снимок из мира Maxwell • Версия 26.3 ]</div>
+            </div>
+        </div>
+
         <div class="win-box">
             <div class="win-title">:: МОНИТОРИНГ СЕРВЕРА В РЕАЛЬНОМ ВРЕМЕНИ</div>
             <div class="win-content">
@@ -330,7 +365,6 @@
             });
         }
 
-        // Оригинальный запрос с твоим портом :34146
         function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
