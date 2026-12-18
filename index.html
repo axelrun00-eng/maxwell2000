@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>:: MAXWELL [26.3] :: Официальный сайт сервера ::</title>
+    <style>
+        /* Ретро-фон в стиле сайтов 2005-2010 годов */
+        body {
+            margin: 0;
+            padding: 15px;
+            background-color: #120d08;
+            background-image: 
+                linear-gradient(45deg, #1b130c 25%, transparent 25%), 
+                linear-gradient(-45deg, #1b130c 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #1b130c 75%), 
+                linear-gradient(-45deg, transparent 75%, #1b130c 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+            color: #d4d0c8;
+            font-family: 'Tahoma', 'Courier New', monospace;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* Главная таблица-контейнер в духе Web 1.0 */
+        .main-wrapper {
+            max-width: 680px;
+            margin: 10px auto;
+            background-color: #2b2b2b;
+            border: 4px outset #777777;
+            box-shadow: 10px 10px 0px #000000;
+            padding: 8px;
+        }
+
+        /* Бегущая строка сверху */
+        .top-marquee {
+            background-color: #000000;
+            border: 2px inset #666666;
+            color: #00ff00;
+            padding: 4px;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* Шапка в стиле блока земли с травой */
+        .header {
+            background-color: #4d3319;
+            border-top: 14px solid #59a82d;
+            border-left: 3px outset #7a5229;
+            border-right: 3px outset #332211;
+            border-bottom: 4px outset #26190d;
+            padding: 20px 10px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 46px;
+            color: #e0e0e0;
+            text-shadow: 3px 3px 0px #111111, -1px -1px 0px #ffffff;
+            letter-spacing: 5px;
+        }
+
+        /* Панель заголовка окна как в старой Windows */
+        .win-title {
+            background: linear-gradient(90deg, #1b4d1b, #3a7a3a);
+            color: #ffffff;
+            font-weight: bold;
+            text-align: left;
+            padding: 4px 8px;
+            border-bottom: 2px solid #000000;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        /* Олдскульные блоки-окна */
+        .win-box {
+            background-color: #1f1f1f;
+            border: 3px outset #5c5c5c;
+            margin-bottom: 12px;
+        }
+
+        .win-content {
+            padding: 12px;
+        }
+
+        /* IP-адрес */
+        .ip-screen {
+            background-color: #000000;
+            border: 2px inset #666666;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        .ip-text {
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            color: #00ff00;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        /* Грубые 3D-кнопки */
+        .retro-btn {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 16px;
+            font-family: 'Tahoma', sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #5a5a5a;
+            border: 3px outset #999999;
+            text-shadow: 1px 1px 0px #000000;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .retro-btn:hover {
+            background-color: #4b7332;
+            border-color: #82b85e;
+            color: #ffff55;
+        }
+
+        .retro-btn:active {
+            border-style: inset;
+        }
+
+        .retro-btn-small {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        /* Таблица мониторинга */
+        .mon-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #121212;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .mon-table td {
+            border: 1px solid #3a3a3a;
+            padding: 6px 8px;
+        }
+
+        .mon-label {
+            color: #aaaaaa;
+            width: 42%;
+            background-color: #181818;
+        }
+
+        .mon-val {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        /* Полоска онлайна */
+        .progress-bg {
+            width: 100%;
+            height: 14px;
+            background-color: #000000;
+            border: 2px inset #555555;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #00cc00;
+            transition: width 0.4s;
+        }
+
+        .players-box {
+            margin-top: 8px;
+            background-color: #0d0d0d;
+            border: 1px inset #444444;
+            padding: 6px;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #bbbbbb;
+        }
+
+        .player-tag {
+            display: inline-block;
+            background-color: #222222;
+            border: 1px solid #555555;
+            color: #55ffff;
+            padding: 1px 5px;
+            margin: 2px;
+        }
+
+        /* Блок про правила в телеге */
+        .tg-rules-box {
+            background-color: #141414;
+            border: 2px inset #555555;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .tg-rules-link {
+            color: #55ffff;
+            text-decoration: underline;
+        }
+
+        .tg-rules-link:hover {
+            color: #ffff55;
+        }
+
+        /* Подвал и ретро-кнопки 88x31 */
+        .footer {
+            margin-top: 10px;
+            padding: 8px;
+            background-color: #1a1a1a;
+            border: 2px inset #444444;
+            font-size: 11px;
+            color: #888888;
+        }
+
+        .badges-row {
+            margin: 8px 0;
+        }
+
+        .badge-88x31 {
+            display: inline-block;
+            width: 88px;
+            height: 31px;
+            line-height: 29px;
+            background-color: #000000;
+            border: 2px outset #666666;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: bold;
+            margin: 2px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <!-- Бегущая строка -->
+        <div class="top-marquee">
+            <marquee scrollamount="5">+++ СЕРВЕР MAXWELL [MINECRAFT 26.3] +++ ЗАХОДИ ИГРАТЬ ПРЯМО СЕЙЧАС! +++ ВСЕ НОВОСТИ И ПРАВИЛА В НАШЕМ TELEGRAM КАНАЛЕ! +++</marquee>
+        </div>
+
+        <!-- Шапка -->
+        <div class="header">
+            <h1>MAXWELL</h1>
+        </div>
+
+        <!-- Окно подключения -->
+        <div class="win-box">
+            <div class="win-title">:: ПОДКЛЮЧЕНИЕ К СЕРВЕРУ (ВЕРСИЯ 26.3)</div>
+            <div class="win-content">
+                <div style="color: #bbbbbb;">Скопируй этот адрес и вставь в сетевую игру Minecraft:</div>
+                <div class="ip-screen">
+                    <div class="ip-text" id="server-ip">Macswell2000.aternos.me:34146</div>
+                </div>
+                <button class="retro-btn" onclick="copyIP()">[ СКОПИРОВАТЬ IP ]</button>
+                <div id="copy-status" style="color: #00ff00; margin-top: 6px; height: 16px; font-weight: bold;"></div>
+            </div>
+        </div>
+
+        <!-- Окно мониторинга -->
+        <div class="win-box">
+            <div class="win-title">:: МОНИТОРИНГ СЕРВЕРА В РЕАЛЬНОМ ВРЕМЕНИ</div>
+            <div class="win-content">
+                <table class="mon-table">
+                    <tr>
+                        <td class="mon-label">СТАТУС:</td>
+                        <td class="mon-val" id="mon-status" style="color: #ffff55;">[ ПРОВЕРКА... ]</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ОНЛАЙН ИГРОКОВ:</td>
+                        <td class="mon-val" id="mon-players">0 / 0</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ВЕРСИЯ ИГРЫ:</td>
+                        <td class="mon-val" id="mon-version">26.3</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ОПИСАНИЕ (MOTD):</td>
+                        <td class="mon-val" id="mon-motd" style="color: #cccccc;">Загрузка...</td>
+                    </tr>
+                </table>
+
+                <div class="progress-bg">
+                    <div class="progress-fill" id="mon-bar"></div>
+                </div>
+
+                <div class="players-box" id="mon-player-list">
+                    Список игроков: ожидание ответа от сервера...
+                </div>
+
+                <button class="retro-btn retro-btn-small" onclick="checkServer()">[ ОБНОВИТЬ СТАТУС ]</button>
+            </div>
+        </div>
+
+        <!-- Окно правил -->
+        <div class="win-box">
+            <div class="win-title">:: ПРАВИЛА ПРОЕКТА</div>
+            <div class="win-content">
+                <div class="tg-rules-box">
+                    <a id="tg-rules-link" href="#" target="_blank" class="tg-rules-link">Правила в телеге канале</a>
+                </div>
+                <div style="margin-top: 10px;">
+                    <a id="tg-btn-link" href="#" target="_blank" class="retro-btn">[ ПЕРЕЙТИ В TELEGRAM КАНАЛ ]</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Олдскульный подвал с кнопками 88x31 -->
+        <div class="footer">
+            <div class="badges-row">
+                <span class="badge-88x31">MC 26.3</span>
+                <span class="badge-88x31" style="color: #55ffff;">ATERNOS</span>
+                <span class="badge-88x31" style="color: #ffff55;">HTML 4.01</span>
+            </div>
+            <div>MAXWELL SERVER © 2026 | ALL RIGHTS RESERVED</div>
+            <div style="margin-top: 4px; color: #00ff00; font-family: 'Courier New', monospace;">[ СЧЕТЧИК ПОСЕЩЕНИЙ: 001337 ]</div>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <script>
+        // Сборка ссылки на Telegram
+        const tgUrl = 'https://' + 't.me/' + 'mackswell2000';
+        document.getElementById('tg-rules-link').href = tgUrl;
+        document.getElementById('tg-btn-link').href = tgUrl;
+
+        // Копирование IP
+        function copyIP() {
+            const ip = document.getElementById('server-ip').innerText;
+            navigator.clipboard.writeText(ip).then(() => {
+                const status = document.getElementById('copy-status');
+                status.innerText = '>> АДРЕС СКОПИРОВАН В БУФЕР ОБМЕНА! <<';
+                setTimeout(() => {
+                    status.innerText = '';
+                }, 3000);
+            });
+        }
+
+        // Подробный мониторинг сервера
+        function checkServer() {
+            const statusEl = document.getElementById('mon-status');
+            const playersEl = document.getElementById('mon-players');
+            const versionEl = document.getElementById('mon-version');
+            const motdEl = document.getElementById('mon-motd');
+            const barEl = document.getElementById('mon-bar');
+            const listEl = document.getElementById('mon-player-list');
+
+            statusEl.style.color = '#ffff55';
+            statusEl.innerText = '[ ОБНОВЛЕНИЕ... ]';
+
+            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me:34146';
+
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.online) {
+                        statusEl.style.color = '#00ff00';
+                        statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
+
+                        const online = data.players ? data.players.online : 0;
+                        const max = data.players ? data.players.max : 20;
+                        playersEl.innerText = `${online} из ${max}`;
+
+                        const percent = max > 0 ? Math.min(100, Math.round((online / max) * 100)) : 0;
+                        barEl.style.width = percent + '%';
+
+                        if (data.version) {
+                            versionEl.innerText = data.version;
+                        }
+
+                        if (data.motd && data.motd.clean) {
+                            motdEl.innerText = data.motd.clean.join(' ');
+                        } else {
+                            motdEl.innerText = 'Сервер Maxwell';
+                        }
+
+                        if (data.players && data.players.list && data.players.list.length > 0) {
+                            const tags = data.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
+                            listEl.innerHTML = 'Список игроков: ' + tags;
+                        } else if (online > 0) {
+                            listEl.innerText = 'Список игроков: скрыт настройками сервера';
+                        } else {
+                            listEl.innerText = 'Список игроков: сейчас никого нет';
+                        }
+                    } else {
+                        statusEl.style.color = '#ff5555';
+                        statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
+                        playersEl.innerText = '0 / 0';
+                        versionEl.innerText = '26.3';
+                        motdEl.innerText = 'Сервер выключен на Aternos';
+                        barEl.style.width = '0%';
+                        listEl.innerText = 'Список игроков: сервер выключен';
+                    }
+                })
+                .catch(() => {
+                    statusEl.style.color = '#aaaaaa';
+                    statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
+                });
+        }
+
+        checkServer();
+    </script>
+
+</body>
+</html>
