@@ -351,8 +351,8 @@
             });
         }
 
-        // Подробный мониторинг сервера
-        function checkServer() {
+        // Двойная проверка статуса сервера (сначала без порта, потом резервный API)
+        async function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
             const versionEl = document.getElementById('mon-version');
@@ -363,54 +363,85 @@
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ОБНОВЛЕНИЕ... ]';
 
-            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me:34146';
+            const hostOnly = 'Macswell2000.aternos.me';
+            const fullHost = 'Macswell2000.aternos.me:34146';
 
-            fetch(apiUrl)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.online) {
-                        statusEl.style.color = '#00ff00';
-                        statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
+            try {
+                // Попытка 1: через api.mcstatus.io (быстрее обновляет Aternos)
+                const res = await fetch('https://' + 'api.mcstatus.io/v2/status/java/' + hostOnly);
+                const data = await res.json();
 
-                        const online = data.players ? data.players.online : 0;
-                        const max = data.players ? data.players.max : 20;
-                        playersEl.innerText = `${online} из ${max}`;
+                // Aternos при выключенном сервере часто пишет в MOTD "offline" или "Aternos"
+                const motdText = (data.motd && data.motd.clean) ? data.motd.clean : '';
+                const isActuallyOnline = data.online && !motdText.toLowerCase().includes('offline') && data.players && data.players.max > 0;
 
-                        const percent = max > 0 ? Math.min(100, Math.round((online / max) * 100)) : 0;
-                        barEl.style.width = percent + '%';
+                if (isActuallyOnline) {
+                    statusEl.style.color = '#00ff00';
+                    statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
 
-                        if (data.version) {
-                            versionEl.innerText = data.version;
-                        }
+                    const online = data.players.online || 0;
+                    const max = data.players.max || 20;
+                    playersEl.innerText = `${online} из ${max}`;
 
-                        if (data.motd && data.motd.clean) {
-                            motdEl.innerText = data.motd.clean.join(' ');
-                        } else {
-                            motdEl.innerText = 'Сервер Maxwell';
-                        }
+                    const percent = max > 0 ? Math.min(100, Math.round((online / max) * 100)) : 0;
+                    barEl.style.width = percent + '%';
 
-                        if (data.players && data.players.list && data.players.list.length > 0) {
-                            const tags = data.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
-                            listEl.innerHTML = 'Список игроков: ' + tags;
-                        } else if (online > 0) {
-                            listEl.innerText = 'Список игроков: скрыт настройками сервера';
-                        } else {
-                            listEl.innerText = 'Список игроков: сейчас никого нет';
-                        }
+                    versionEl.innerText = (data.version && data.version.name_clean) ? data.version.name_clean : '26.3';
+                    motdEl.innerText = motdText || 'Сервер Maxwell';
+
+                    if (data.players.list && data.players.list.length > 0) {
+                        const tags = data.players.list.map(p => `<span class="player-tag">${p.name_clean || p.name}</span>`).join('');
+                        listEl.innerHTML = 'Список игроков: ' + tags;
+                    } else if (online > 0) {
+                        listEl.innerText = 'Список игроков: скрыт настройками сервера';
                     } else {
-                        statusEl.style.color = '#ff5555';
-                        statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
-                        playersEl.innerText = '0 / 0';
-                        versionEl.innerText = '26.3';
-                        motdEl.innerText = 'Сервер выключен на Aternos';
-                        barEl.style.width = '0%';
-                        listEl.innerText = 'Список игроков: сервер выключен';
+                        listEl.innerText = 'Список игроков: сейчас никого нет (заходи первым!)';
                     }
-                })
-                .catch(() => {
-                    statusEl.style.color = '#aaaaaa';
-                    statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
-                });
+                    return;
+                }
+            } catch (e) {
+                // Если первый сервис не сработал, идем ко второму
+            }
+
+            // Попытка 2: через mcsrvstat с полным портом
+            try {
+                const res2 = await fetch('https://' + 'api.mcsrvstat.us/3/' + fullHost);
+                const data2 = await res2.json();
+
+                if (data2.online) {
+                    statusEl.style.color = '#00ff00';
+                    statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
+
+                    const online = data2.players ? data2.players.online : 0;
+                    const max = data2.players ? data2.players.max : 20;
+                    playersEl.innerText = `${online} из ${max}`;
+
+                    const percent = max > 0 ? Math.min(100, Math.round((online / max) * 100)) : 0;
+                    barEl.style.width = percent + '%';
+
+                    versionEl.innerText = data2.version || '26.3';
+                    motdEl.innerText = (data2.motd && data2.motd.clean) ? data2.motd.clean.join(' ') : 'Сервер Maxwell';
+
+                    if (data2.players && data2.players.list && data2.players.list.length > 0) {
+                        const tags = data2.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
+                        listEl.innerHTML = 'Список игроков: ' + tags;
+                    } else if (online > 0) {
+                        listEl.innerText = 'Список игроков: скрыт настройками сервера';
+                    } else {
+                        listEl.innerText = 'Список игроков: сейчас никого нет (заходи первым!)';
+                    }
+                    return;
+                }
+            } catch (e) {}
+
+            // Если оба показали оффлайн
+            statusEl.style.color = '#ff5555';
+            statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
+            playersEl.innerText = '0 / 0';
+            versionEl.innerText = '26.3';
+            motdEl.innerText = 'Сервер выключен на Aternos';
+            barEl.style.width = '0%';
+            listEl.innerText = 'Список игроков: сервер выключен';
         }
 
         checkServer();
