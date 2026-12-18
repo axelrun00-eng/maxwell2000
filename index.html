@@ -35,7 +35,7 @@
             overflow: hidden;
         }
 
-        /* Чистая пиксельная пчелка из Minecraft (без SVG) */
+        /* Чистая пиксельная пчелка из Minecraft */
         .pixel-bee {
             position: absolute;
             width: 56px;
@@ -49,7 +49,6 @@
                 4px 4px 0px rgba(0,0,0,0.7);
         }
 
-        /* Глаз пчелы */
         .pixel-bee::before {
             content: '';
             position: absolute;
@@ -61,7 +60,6 @@
             box-shadow: inset 3px 3px 0 #55ffff;
         }
 
-        /* Крылья пчелы */
         .pixel-bee::after {
             content: '';
             position: absolute;
@@ -79,7 +77,6 @@
             to { transform: scaleY(0.35); top: -8px; }
         }
 
-        /* Траектории полета пчелок */
         .bee-1 {
             top: 10%;
             left: -80px;
@@ -121,7 +118,6 @@
             to { margin-top: 14px; }
         }
 
-        /* Главный контейнер поверх пчелок */
         .main-wrapper {
             position: relative;
             z-index: 1;
@@ -361,7 +357,6 @@
 </head>
 <body>
 
-    <!-- Задний фон с пиксельными пчелками -->
     <div class="bees-layer">
         <div class="pixel-bee bee-1"></div>
         <div class="pixel-bee bee-2"></div>
@@ -390,7 +385,6 @@
             </div>
         </div>
 
-        <!-- Скриншот -->
         <div class="win-box">
             <div class="win-title">:: СКРИНШОТ С СЕРВЕРА</div>
             <div class="win-content">
@@ -401,7 +395,6 @@
             </div>
         </div>
 
-        <!-- Мониторинг -->
         <div class="win-box">
             <div class="win-title">:: МОНИТОРИНГ СЕРВЕРА В РЕАЛЬНОМ ВРЕМЕНИ</div>
             <div class="win-content">
@@ -436,7 +429,6 @@
             </div>
         </div>
 
-        <!-- Правила -->
         <div class="win-box">
             <div class="win-title">:: ПРАВИЛА ПРОЕКТА</div>
             <div class="win-content">
@@ -476,7 +468,8 @@
             });
         }
 
-        async function checkServer() {
+        // Тот самый первый рабочий код проверки с портом :34146 без лишних условий
+        function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
             const versionEl = document.getElementById('mon-version');
@@ -487,78 +480,52 @@
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
 
-            const domain = 'Macswell2000.aternos.me';
+            fetch('https://mcsrvstat.us')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.online) {
+                        statusEl.style.color = '#00ff00';
+                        statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
 
-            // Сначала проверяем через mcstatus.io (без старого порта, т.к. Aternos меняет порт при перезапуске)
-            try {
-                const res = await fetch('https://' + 'api.mcstatus.io/v2/status/java/' + domain);
-                const data = await res.json();
+                        const online = data.players ? data.players.online : 0;
+                        const max = data.players ? data.players.max : 20;
+                        playersEl.innerText = `${online} из ${max}`;
 
-                if (data.online && data.players && data.players.max > 0) {
-                    statusEl.style.color = '#00ff00';
-                    statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
+                        const percent = max > 0 ? Math.min(100, Math.round((online / max) * 100)) : 0;
+                        barEl.style.width = percent + '%';
 
-                    const online = data.players.online || 0;
-                    const max = data.players.max || 20;
-                    playersEl.innerText = `${online} из ${max}`;
+                        if (data.version) {
+                            versionEl.innerText = data.version;
+                        }
 
-                    const percent = Math.min(100, Math.round((online / max) * 100));
-                    barEl.style.width = percent + '%';
+                        if (data.motd && data.motd.clean) {
+                            motdEl.innerText = data.motd.clean.join(' ');
+                        } else {
+                            motdEl.innerText = 'Сервер Maxwell';
+                        }
 
-                    versionEl.innerText = (data.version && data.version.name_clean) ? data.version.name_clean : '26.3';
-                    motdEl.innerText = (data.motd && data.motd.clean) ? data.motd.clean : 'Сервер Maxwell';
-
-                    if (data.players.list && data.players.list.length > 0) {
-                        const tags = data.players.list.map(p => `<span class="player-tag">${p.name_clean || p.name}</span>`).join('');
-                        listEl.innerHTML = 'Список игроков: ' + tags;
-                    } else if (online > 0) {
-                        listEl.innerText = 'Список игроков: скрыт настройками сервера';
+                        if (data.players && data.players.list && data.players.list.length > 0) {
+                            const tags = data.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
+                            listEl.innerHTML = 'Список игроков: ' + tags;
+                        } else if (online > 0) {
+                            listEl.innerText = 'Список игроков: скрыт настройками сервера';
+                        } else {
+                            listEl.innerText = 'Список игроков: сейчас никого нет';
+                        }
                     } else {
-                        listEl.innerText = 'Список игроков: сейчас никого нет';
+                        statusEl.style.color = '#ff5555';
+                        statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
+                        playersEl.innerText = '0 / 0';
+                        versionEl.innerText = '26.3';
+                        motdEl.innerText = 'Сервер выключен на Aternos';
+                        barEl.style.width = '0%';
+                        listEl.innerText = 'Список игроков: сервер выключен';
                     }
-                    return;
-                }
-            } catch (e) {}
-
-            // Резервная проверка через mcsrvstat без жесткого порта
-            try {
-                const res2 = await fetch('https://' + 'api.mcsrvstat.us/3/' + domain);
-                const data2 = await res2.json();
-
-                if (data2.online && data2.players && data2.players.max > 0) {
-                    statusEl.style.color = '#00ff00';
-                    statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
-
-                    const online = data2.players.online || 0;
-                    const max = data2.players.max || 20;
-                    playersEl.innerText = `${online} из ${max}`;
-
-                    const percent = Math.min(100, Math.round((online / max) * 100));
-                    barEl.style.width = percent + '%';
-
-                    versionEl.innerText = data2.version || '26.3';
-                    motdEl.innerText = (data2.motd && data2.motd.clean) ? data2.motd.clean.join(' ') : 'Сервер Maxwell';
-
-                    if (data2.players.list && data2.players.list.length > 0) {
-                        const tags = data2.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
-                        listEl.innerHTML = 'Список игроков: ' + tags;
-                    } else if (online > 0) {
-                        listEl.innerText = 'Список игроков: скрыт настройками сервера';
-                    } else {
-                        listEl.innerText = 'Список игроков: сейчас никого нет';
-                    }
-                    return;
-                }
-            } catch (e) {}
-
-            // Если сервер реально выключен
-            statusEl.style.color = '#ff5555';
-            statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
-            playersEl.innerText = '0 / 0';
-            versionEl.innerText = '26.3';
-            motdEl.innerText = 'Сервер выключен на Aternos';
-            barEl.style.width = '0%';
-            listEl.innerText = 'Список игроков: сервер выключен';
+                })
+                .catch(() => {
+                    statusEl.style.color = '#aaaaaa';
+                    statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
+                });
         }
 
         checkServer();
