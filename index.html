@@ -23,7 +23,6 @@
             overflow-x: hidden;
         }
 
-        /* Слой с летающими пчелками на заднем фоне */
         .bees-layer {
             position: fixed;
             top: 0;
@@ -35,7 +34,6 @@
             overflow: hidden;
         }
 
-        /* Чистая пиксельная пчелка из Minecraft */
         .pixel-bee {
             position: absolute;
             width: 56px;
@@ -479,8 +477,8 @@
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
 
-            // Сборка точного адреса без обрезки фильтром
-            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me:34146';
+            // Проверка по чистому домену, чтобы ловить актуальный порт Aternos
+            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me';
 
             fetch(apiUrl)
                 .then(response => response.json())
