@@ -226,22 +226,6 @@
             font-size: 12px;
         }
 
-        .pixel-icon {
-            width: 18px;
-            height: 18px;
-            display: inline-block;
-            vertical-align: middle;
-            flex-shrink: 0;
-        }
-
-        .social-buttons-row {
-            margin-top: 12px;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
         .screenshot-frame {
             background-color: #000000;
             border: 3px inset #666666;
@@ -323,83 +307,6 @@
             color: #55ffff;
             padding: 1px 5px;
             margin: 2px;
-        }
-
-        /* Экран камеры наблюдения / видео в мониторинге */
-        .cam-monitor {
-            position: relative;
-            margin-top: 10px;
-            background-color: #050505;
-            border: 3px inset #555555;
-            min-height: 220px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        /* Экран выключенного сервера с помехами */
-        .cam-offline-screen {
-            width: 100%;
-            min-height: 220px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background-color: #0a0a0a;
-            background-image: repeating-linear-gradient(
-                0deg,
-                rgba(255, 255, 255, 0.04) 0px,
-                rgba(255, 255, 255, 0.04) 2px,
-                transparent 2px,
-                transparent 4px
-            );
-        }
-
-        .cam-offline-text {
-            background-color: #330000;
-            border: 2px solid #ff5555;
-            color: #ff5555;
-            font-family: 'Courier New', monospace;
-            font-size: 20px;
-            font-weight: bold;
-            padding: 10px 20px;
-            letter-spacing: 2px;
-            text-shadow: 2px 2px 0px #000000;
-        }
-
-        /* Экран активной трансляции */
-        .cam-online-screen {
-            position: relative;
-            width: 100%;
-            display: none;
-        }
-
-        .cam-live-badge {
-            position: absolute;
-            top: 8px;
-            left: 8px;
-            background-color: rgba(0, 0, 0, 0.8);
-            border: 1px solid #ff5555;
-            color: #ff5555;
-            font-family: 'Courier New', monospace;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 2px 8px;
-            z-index: 2;
-            animation: blinkLive 1.2s infinite alternate;
-        }
-
-        @keyframes blinkLive {
-            from { opacity: 1; }
-            to { opacity: 0.4; }
-        }
-
-        .cam-media {
-            display: block;
-            width: 100%;
-            max-height: 320px;
-            object-fit: cover;
         }
 
         .rules-screen {
@@ -566,30 +473,21 @@
                 </div>
 
                 <div class="players-box" id="mon-player-list">
-                    Список игроков: ожидание ответа от сервера...
-                </div>
-
-                <!-- Камера наблюдения / Видео трансляция -->
-                <div class="cam-monitor">
-                    <div class="cam-offline-screen" id="cam-offline">
-                        <div class="cam-offline-text">СЕРВЕР ВЫКЛЮЧЕН</div>
-                        <div style="color: #777777; font-size: 11px; margin-top: 8px;">[ НЕТ СИГНАЛА С КАМЕРЫ СПАВНА ]</div>
-                    </div>
-
-                    <div class="cam-online-screen" id="cam-online">
-                        <div class="cam-live-badge">● LIVE :: КАМЕРА СПАВНА</div>
-                        <!-- Если загрузишь в репозиторий файл live.mp4, будет крутиться видео; если его нет — покажет живой кадр спавна -->
-                        <video class="cam-media" id="cam-video" autoplay loop muted playsinline poster="screen.png">
-                            <source src="live.mp4" type="video/mp4">
-                        </video>
-                    </div>
+                    Список игроков онлайн: ожидание ответа от сервера...
                 </div>
 
                 <button class="retro-btn retro-btn-small" onclick="checkServer()">[ ОБНОВИТЬ СТАТУС ]</button>
             </div>
         </div>
 
-        <!-- Окно правил и соцсетей -->
+        <div class="win-box">
+            <div class="win-title">:: ПОСЕТИТЕЛИ СЕРВЕРА (ЖУРНАЛ ИГРОКОВ)</div>
+            <div class="win-content">
+                <div style="color: #bbbbbb; font-size: 12px;">Игроки, заходившие в мир Maxwell:</div>
+                <div id="all-visitors-list" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; background-color: #121212; border: 2px inset #444444; padding: 10px; margin-top: 6px;"></div>
+            </div>
+        </div>
+
         <div class="win-box">
             <div class="win-title">:: ПРАВИЛА ПРОЕКТА MAXWELL</div>
             <div class="win-content">
@@ -598,90 +496,46 @@
                 <div class="rules-screen" id="rules-container">
                     <div class="rules-section-header">[ РАЗДЕЛ 1: ОБЩИЕ ПОЛОЖЕНИЯ И ЧАТ ]</div>
                     <ul class="rules-list">
-                        <li>
-                            <span class="rule-num">[1.]</span> Входя на сервер, игрок соглашается с правилами сервера. Незнание правил не освобождает вас от наказания — наоборот, оно удвоится.
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[1.1.]</span> Запрещено флудить в чат. <span class="punishment">(Наказание: мут на час -> кик -> бан на день + мут на 2 недели)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[1.2.]</span> Запрещено участвовать в мошеннических/экстремистских/буллинговых схемах. <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-sub-rule">
-                            <span class="rule-num">[1.2.1.]</span> Запрещено говорить про политику и запрещенную символику (в том числе нацизм и т.п.). <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-sub-rule">
-                            <span class="rule-num">[1.2.2.]</span> Запрещено разжигать ненависть к нации. <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-sub-rule">
-                            <span class="rule-num">[1.2.3.]</span> Запрещено оскорблять ГА и Создателя. <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[1.3.]</span> Запрещено играть с читами и тому подобному ПО. <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-sub-rule">
-                            <span class="rule-num">[1.3.1.]</span> Запрещено использовать крашеры и тому подобное. <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-sub-rule">
-                            <span class="rule-num">[1.3.2.]</span> Запрещено использовать багоюзы. <span class="punishment">(Наказание: бан на месяц + исключение из участия в ивентах и кланах -> бан навсегда)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[1.4.]</span> Игроки обязаны раз в неделю заходить на официальные каналы сервера.
-                        </li>
+                        <li><span class="rule-num">[1.]</span> Входя на сервер, игрок соглашается с правилами сервера. Незнание правил не освобождает вас от наказания — наоборот, оно удвоится.</li>
+                        <li class="sub-rule"><span class="rule-num">[1.1.]</span> Запрещено флудить в чат. <span class="punishment">(Наказание: мут на час -> кик -> бан на день + мут на 2 недели)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[1.2.]</span> Запрещено участвовать в мошеннических/экстремистских/буллинговых схемах. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.2.1.]</span> Запрещено говорить про политику и запрещенную символику (в том числе нацизм и т.п.). <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.2.2.]</span> Запрещено разжигать ненависть к нации. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.2.3.]</span> Запрещено оскорблять ГА и Создателя. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[1.3.]</span> Запрещено играть с читами и тому подобному ПО. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.3.1.]</span> Запрещено использовать крашеры и тому подобное. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.3.2.]</span> Запрещено использовать багоюзы. <span class="punishment">(Наказание: бан на месяц + исключение из участия в ивентах и кланах -> бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[1.4.]</span> Игроки обязаны раз в неделю заходить на официальные каналы сервера.</li>
                     </ul>
 
                     <div class="rules-section-header">[ РАЗДЕЛ 2: ИГРОВОЙ ПРОЦЕСС И ПОСТРОЙКИ ]</div>
                     <ul class="rules-list">
-                        <li>
-                            <span class="rule-num">[2.]</span> Запрещается гриферить дома (искл.: Гриф-зона, ивенты). <span class="punishment">(Наказание: бан на месяц + исключение из участия в ивентах и кланах -> бан навсегда)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[2.1.]</span> Запрещается писать/рисовать/строить запрещенную символику или оскорбления/непристойности (пункт 1.2.1., 1.2.3). <span class="punishment">(Наказание: бан на месяц + мут навсегда -> Бан навсегда)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[2.2.]</span> Запрещено строить сооружения, приводящие к лагу/крашу сервера <span class="punishment">(пункт 1.3.1)</span>
-                        </li>
+                        <li><span class="rule-num">[2.]</span> Запрещается гриферить дома (искл.: Гриф-зона, ивенты). <span class="punishment">(Наказание: бан на месяц + исключение из участия в ивентах и кланах -> бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[2.1.]</span> Запрещается писать/рисовать/строить запрещенную символику или оскорбления/непристойности (пункт 1.2.1., 1.2.3). <span class="punishment">(Наказание: бан на месяц + мут навсегда -> Бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[2.2.]</span> Запрещено строить сооружения, приводящие к лагу/крашу сервера <span class="punishment">(пункт 1.3.1)</span></li>
                     </ul>
 
                     <div class="rules-section-header">[ РАЗДЕЛ 3: ПРАВИЛА ДЛЯ АДМИНИСТРАЦИИ ]</div>
                     <ul class="rules-list">
-                        <li>
-                            <span class="rule-num">[3.]</span> Админы обязаны соблюдать правила (пункт 1) и помогать игрокам. <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[3.1.]</span> Админ должен выполнять те же правила, что и обычные игроки.
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[3.2.]</span> Админу запрещается баловаться админкой, то есть использовать не по значению и для своих целей. <span class="punishment">(Наказание: бан на 800 часов + беседа + 1/2 -> бан на месяц + критическая беседа + 2/2 -> лишение привилегий)</span>
-                        </li>
-                        <li class="sub-sub-rule">
-                            <span class="rule-num">[3.2.1.]</span> Админ при кике/бане/муте обязан указать причину. <span class="punishment">(Наказание: 1/2 -> 2/2 + беседа -> лишение привилегий)</span>
-                        </li>
-                        <li class="sub-sub-rule">
-                            <span class="rule-num">[3.2.2.]</span> Админу при проверке игрока можно допрашивать только в Telegram, VK, Discord, AnyDesk и Zoom. <span class="punishment">(Наказание: лишение привилегий)</span>
-                        </li>
-                        <li class="sub-sub-sub-rule">
-                            <span class="rule-num">[3.2.2.1.]</span> У игрока при проверке дается 3 минуты на согласие и пересылку проги для связи (пункт 3.2.2). <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[3.3.]</span> Админу запрещено использовать админку как способ для краша сервера (пункт 1.3.1). <span class="punishment">(Наказание: бан навсегда)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[3.4.]</span> Админу запрещено менять ник и использовать твинк-аккаунты (искл.: разрешение ГА или Создателя). <span class="punishment">(Наказание: лишение привилегий + бан твинк-аккаунтов)</span>
-                        </li>
-                        <li class="sub-rule">
-                            <span class="rule-num">[3.5.]</span> Админу запрещено отдавать свой аккаунт с привилегиями другим людям. <span class="punishment">(Наказание: лишение привилегий)</span>
-                        </li>
+                        <li><span class="rule-num">[3.]</span> Админы обязаны соблюдать правила (пункт 1) и помогать игрокам. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[3.1.]</span> Админ должен выполнять те же правила, что и обычные игроки.</li>
+                        <li class="sub-rule"><span class="rule-num">[3.2.]</span> Админу запрещается баловаться админкой, то есть использовать не по значению и для своих целей. <span class="punishment">(Наказание: бан на 800 часов + беседа + 1/2 -> бан на месяц + критическая беседа + 2/2 -> лишение привилегий)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[3.2.1.]</span> Админ при кике/бане/муте обязан указать причину. <span class="punishment">(Наказание: 1/2 -> 2/2 + беседа -> лишение привилегий)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[3.2.2.]</span> Админу при проверке игрока можно допрашивать только в Telegram, VK, Discord, AnyDesk и Zoom. <span class="punishment">(Наказание: лишение привилегий)</span></li>
+                        <li class="sub-sub-sub-rule"><span class="rule-num">[3.2.2.1.]</span> У игрока при проверке дается 3 минуты на согласие и пересылку проги для связи (пункт 3.2.2). <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[3.3.]</span> Админу запрещено использовать админку как способ для краша сервера (пункт 1.3.1). <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[3.4.]</span> Админу запрещено менять ник и использовать твинк-аккаунты (искл.: разрешение ГА или Создателя). <span class="punishment">(Наказание: лишение привилегий + бан твинк-аккаунтов)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[3.5.]</span> Админу запрещено отдавать свой аккаунт с привилегиями другим людям. <span class="punishment">(Наказание: лишение привилегий)</span></li>
                     </ul>
                 </div>
 
-                <div class="social-buttons-row">
-                    <a id="tg-btn-link" href="#" target="_blank" class="retro-btn">
-                        <span class="pixel-icon" id="tg-icon-box"></span>
+                <div style="margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;">
+                    <a id="tg-btn-link" href="#" target="_blank" class="retro-btn" style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span id="tg-icon-box" style="display: inline-block; width: 18px; height: 18px;"></span>
                         <span>[ НАШ TELEGRAM ]</span>
                     </a>
-                    <a id="steam-btn-link" href="#" target="_blank" class="retro-btn">
-                        <span class="pixel-icon" id="steam-icon-box"></span>
+                    <a id="steam-btn-link" href="#" target="_blank" class="retro-btn" style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span id="steam-icon-box" style="display: inline-block; width: 18px; height: 18px;"></span>
                         <span>[ ГРУППА В STEAM ]</span>
                     </a>
                 </div>
@@ -700,66 +554,58 @@
     </div>
 
     <script>
-        document.getElementById('tg-icon-box').innerHTML = `
-            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18">
-                <rect x="2" y="2" width="12" height="12" fill="#29b6f6"/>
-                <rect x="1" y="4" width="1" height="8" fill="#29b6f6"/>
-                <rect x="14" y="4" width="1" height="8" fill="#29b6f6"/>
-                <rect x="4" y="1" width="8" height="1" fill="#29b6f6"/>
-                <rect x="4" y="14" width="8" height="1" fill="#29b6f6"/>
-                <polygon points="3,8 12,4 10,12 7,9 6,11 6,8" fill="#ffffff"/>
-            </svg>
-        `;
+        const basePlayers = ['Shifry_Zerry', 'axelrun00'];
 
-        document.getElementById('steam-icon-box').innerHTML = `
-            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18">
-                <rect x="2" y="2" width="12" height="12" fill="#1b2838"/>
-                <rect x="1" y="4" width="1" height="8" fill="#1b2838"/>
-                <rect x="14" y="4" width="1" height="8" fill="#1b2838"/>
-                <rect x="4" y="1" width="8" height="1" fill="#1b2838"/>
-                <rect x="4" y="14" width="8" height="1" fill="#1b2838"/>
-                <rect x="8" y="3" width="5" height="5" fill="#66c0f4"/>
-                <rect x="9" y="4" width="3" height="3" fill="#1b2838"/>
-                <rect x="10" y="5" width="1" height="1" fill="#ffffff"/>
-                <rect x="3" y="9" width="4" height="4" fill="#66c0f4"/>
-                <rect x="4" y="10" width="2" height="2" fill="#ffffff"/>
-                <polygon points="5,9 9,5 11,7 7,11" fill="#ffffff"/>
-            </svg>
-        `;
+        function renderVisitors(onlineNames = []) {
+            const container = document.getElementById('all-visitors-list');
+            let saved = [];
+            try {
+                saved = JSON.parse(localStorage.getItem('maxwell_visitors') || '[]');
+            } catch (e) {}
+
+            const allSet = new Set([...basePlayers, ...saved, ...onlineNames]);
+            const allArray = Array.from(allSet);
+
+            try {
+                localStorage.setItem('maxwell_visitors', JSON.stringify(allArray));
+            } catch (e) {}
+
+            container.innerHTML = allArray.map(nick => {
+                const headUrl = 'https://' + 'mc-heads.net/avatar/' + encodeURIComponent(nick) + '/18';
+                return `
+                    <div style="display: inline-flex; align-items: center; gap: 6px; background-color: #1e1e1e; border: 2px outset #555555; padding: 4px 8px; font-family: 'Courier New', monospace; font-size: 12px; color: #ffff55; font-weight: bold;">
+                        <img src="${headUrl}" alt="" style="width: 18px; height: 18px; image-rendering: pixelated; border: 1px solid #000000;" onerror="this.style.display='none'">
+                        <span>${nick}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('tg-icon-box').innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18"><rect x="2" y="2" width="12" height="12" fill="#29b6f6"/><rect x="1" y="4" width="1" height="8" fill="#29b6f6"/><rect x="14" y="4" width="1" height="8" fill="#29b6f6"/><rect x="4" y="1" width="8" height="1" fill="#29b6f6"/><rect x="4" y="14" width="8" height="1" fill="#29b6f6"/><polygon points="3,8 12,4 10,12 7,9 6,11 6,8" fill="#ffffff"/></svg>';
+        document.getElementById('steam-icon-box').innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18"><rect x="2" y="2" width="12" height="12" fill="#1b2838"/><rect x="1" y="4" width="1" height="8" fill="#1b2838"/><rect x="14" y="4" width="1" height="8" fill="#1b2838"/><rect x="4" y="1" width="8" height="1" fill="#1b2838"/><rect x="4" y="14" width="8" height="1" fill="#1b2838"/><rect x="8" y="3" width="5" height="5" fill="#66c0f4"/><rect x="9" y="4" width="3" height="3" fill="#1b2838"/><rect x="10" y="5" width="1" height="1" fill="#ffffff"/><rect x="3" y="9" width="4" height="4" fill="#66c0f4"/><rect x="4" y="10" width="2" height="2" fill="#ffffff"/><polygon points="5,9 9,5 11,7 7,11" fill="#ffffff"/></svg>';
 
         let audioCtx = null;
         function playMcClick() {
             try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
                 const now = audioCtx.currentTime;
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
-
                 osc.type = 'square';
                 osc.frequency.setValueAtTime(950, now);
                 osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
-
                 gain.gain.setValueAtTime(0.25, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
-
                 osc.start(now);
                 osc.stop(now + 0.045);
             } catch (e) {}
         }
 
         document.addEventListener('mousedown', function(e) {
-            if (e.target.closest('.retro-btn')) {
-                playMcClick();
-            }
+            if (e.target.closest('.retro-btn')) playMcClick();
         });
 
         function toggleRules() {
@@ -775,16 +621,14 @@
         }
 
         document.getElementById('tg-btn-link').href = 'https://' + 't.me/' + 'mackswell2000';
-        document.getElementById('steam-btn-link').href = 'https://' + 'steamcommunity.com' + 'maxwell-server-minecraft/';
+        document.getElementById('steam-btn-link').href = 'https://' + 'steamcommunity.com' + '/groups/maxwell-server-minecraft/';
 
         function copyIP() {
             const ip = document.getElementById('server-ip').innerText;
             navigator.clipboard.writeText(ip).then(() => {
                 const status = document.getElementById('copy-status');
                 status.innerText = '>> АДРЕС СКОПИРОВАН В БУФЕР ОБМЕНА! <<';
-                setTimeout(() => {
-                    status.innerText = '';
-                }, 3000);
+                setTimeout(() => { status.innerText = ''; }, 3000);
             });
         }
 
@@ -796,8 +640,6 @@
             const motdEl = document.getElementById('mon-motd');
             const barEl = document.getElementById('mon-bar');
             const listEl = document.getElementById('mon-player-list');
-            const camOffline = document.getElementById('cam-offline');
-            const camOnline = document.getElementById('cam-online');
 
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
@@ -811,13 +653,11 @@
                     const pingMs = Math.round(performance.now() - startTime);
                     const verText = data.version ? String(data.version) : '';
                     const motdText = (data.motd && data.motd.clean) ? data.motd.clean.join(' ') : '';
-
                     const isOfflineStub = verText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('craft.link');
 
                     if (data.online && !isOfflineStub) {
                         statusEl.style.color = '#00ff00';
                         statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
-
                         pingEl.style.color = pingMs < 150 ? '#00ff00' : '#ffff55';
                         pingEl.innerText = pingMs + ' ms';
 
@@ -827,21 +667,16 @@
 
                         const percent = max > 0 ? Math.min(100, Math.round((online / max) * 100)) : 0;
                         barEl.style.width = percent + '%';
-
                         versionEl.innerText = verText || '26.3';
                         motdEl.innerText = motdText || 'Сервер Maxwell';
 
-                        // Включаем экран трансляции
-                        camOffline.style.display = 'none';
-                        camOnline.style.display = 'block';
-
                         if (data.players && data.players.list && data.players.list.length > 0) {
-                            const tags = data.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
-                            listEl.innerHTML = 'Список игроков: ' + tags;
-                        } else if (online > 0) {
-                            listEl.innerText = 'Список игроков: скрыт настройками сервера';
+                            const names = data.players.list.map(p => p.name);
+                            listEl.innerHTML = 'Список игроков онлайн: ' + names.map(n => `<span class="player-tag">${n}</span>`).join('');
+                            renderVisitors(names);
                         } else {
-                            listEl.innerText = 'Список игроков: сейчас никого нет';
+                            listEl.innerText = online > 0 ? 'Список игроков онлайн: скрыт настройками сервера' : 'Список игроков онлайн: сейчас никого нет';
+                            renderVisitors([]);
                         }
                     } else {
                         statusEl.style.color = '#ff5555';
@@ -852,22 +687,19 @@
                         versionEl.innerText = '26.3';
                         motdEl.innerText = 'Сервер выключен на Aternos';
                         barEl.style.width = '0%';
-                        listEl.innerText = 'Список игроков: сервер выключен';
-
-                        // Показываем экран "СЕРВЕР ВЫКЛЮЧЕН"
-                        camOnline.style.display = 'none';
-                        camOffline.style.display = 'flex';
+                        listEl.innerText = 'Список игроков онлайн: сервер выключен';
+                        renderVisitors([]);
                     }
                 })
                 .catch(() => {
                     statusEl.style.color = '#aaaaaa';
                     statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
                     pingEl.innerText = 'Ошибка';
-                    camOnline.style.display = 'none';
-                    camOffline.style.display = 'flex';
+                    renderVisitors([]);
                 });
         }
 
+        renderVisitors([]);
         checkServer();
     </script>
 
