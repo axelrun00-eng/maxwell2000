@@ -450,7 +450,7 @@
         </div>
     </div>
 
-    <script>
+        <script>
         const tgUrl = 'https://' + 't.me/' + 'mackswell2000';
         document.getElementById('tg-rules-link').href = tgUrl;
         document.getElementById('tg-btn-link').href = tgUrl;
@@ -485,10 +485,10 @@
                     const verText = data.version ? String(data.version) : '';
                     const motdText = (data.motd && data.motd.clean) ? data.motd.clean.join(' ') : '';
 
-                    // Отсекаем заглушку выключенного сервера Aternos ("This server is offline")
-                    const isAternosOfflineStub = verText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('server is offline');
+                    // Если Aternos отвечает заглушкой выключенного сервера
+                    const isOfflineStub = verText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('craft.link');
 
-                    if (data.online && !isAternosOfflineStub) {
+                    if (data.online && !isOfflineStub) {
                         statusEl.style.color = '#00ff00';
                         statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
 
