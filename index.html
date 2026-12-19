@@ -480,14 +480,27 @@
             </div>
         </div>
 
+        <!-- Карточка группы Steam -->
         <div class="win-box">
-            <div class="win-title">:: ПОСЕТИТЕЛИ СЕРВЕРА (ЖУРНАЛ ИГРОКОВ)</div>
+            <div class="win-title">:: ОФИЦИАЛЬНАЯ ГРУППА STEAM [MWiM]</div>
             <div class="win-content">
-                <div style="color: #bbbbbb; font-size: 12px;">Игроки, заходившие в мир Maxwell:</div>
-                <div id="all-visitors-list" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; background-color: #121212; border: 2px inset #444444; padding: 10px; margin-top: 6px;"></div>
+                <div style="background-color: #171a21; border: 2px inset #4b617a; padding: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; text-align: left;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img id="steam-group-avatar" src="" alt="Аватар группы Steam" style="width: 64px; height: 64px; border: 2px solid #66c0f4;">
+                        <div>
+                            <div style="color: #ffffff; font-size: 15px; font-weight: bold;">Сервер Maxwell в Майнкрафт <span style="color: #66c0f4;">[MWiM]</span></div>
+                            <div style="color: #8f98a0; font-size: 12px; margin-top: 4px;">Сообщество игроков сервера • Основана 19 декабря</div>
+                            <div style="color: #a4d007; font-size: 12px; margin-top: 2px;">● Открытая группа Steam</div>
+                        </div>
+                    </div>
+                    <div>
+                        <a id="steam-card-link" href="#" target="_blank" class="retro-btn" style="margin: 0;">[ ВСТУПИТЬ В ГРУППУ ]</a>
+                    </div>
+                </div>
             </div>
         </div>
 
+        <!-- Окно правил и соцсетей -->
         <div class="win-box">
             <div class="win-title">:: ПРАВИЛА ПРОЕКТА MAXWELL</div>
             <div class="win-content">
@@ -554,33 +567,14 @@
     </div>
 
     <script>
-        const basePlayers = ['Shifry_Zerry', 'axelrun00'];
+        // Ссылки и аватарка группы Steam
+        const steamGroupUrl = 'https://' + 'steamcommunity.com' + '/groups/maxwell-server-minecraft/';
+        document.getElementById('steam-card-link').href = steamGroupUrl;
+        document.getElementById('steam-btn-link').href = steamGroupUrl;
+        document.getElementById('steam-group-avatar').src = 'https://' + 'steamstatic.com' + '52e4c14aac23400147737937ab08b65bc58e1380_full.jpg';
+        document.getElementById('tg-btn-link').href = 'https://' + 't.me/' + 'mackswell2000';
 
-        function renderVisitors(onlineNames = []) {
-            const container = document.getElementById('all-visitors-list');
-            let saved = [];
-            try {
-                saved = JSON.parse(localStorage.getItem('maxwell_visitors') || '[]');
-            } catch (e) {}
-
-            const allSet = new Set([...basePlayers, ...saved, ...onlineNames]);
-            const allArray = Array.from(allSet);
-
-            try {
-                localStorage.setItem('maxwell_visitors', JSON.stringify(allArray));
-            } catch (e) {}
-
-            container.innerHTML = allArray.map(nick => {
-                const headUrl = 'https://' + 'mc-heads.net/avatar/' + encodeURIComponent(nick) + '/18';
-                return `
-                    <div style="display: inline-flex; align-items: center; gap: 6px; background-color: #1e1e1e; border: 2px outset #555555; padding: 4px 8px; font-family: 'Courier New', monospace; font-size: 12px; color: #ffff55; font-weight: bold;">
-                        <img src="${headUrl}" alt="" style="width: 18px; height: 18px; image-rendering: pixelated; border: 1px solid #000000;" onerror="this.style.display='none'">
-                        <span>${nick}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
+        // Пиксельные иконки
         document.getElementById('tg-icon-box').innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18"><rect x="2" y="2" width="12" height="12" fill="#29b6f6"/><rect x="1" y="4" width="1" height="8" fill="#29b6f6"/><rect x="14" y="4" width="1" height="8" fill="#29b6f6"/><rect x="4" y="1" width="8" height="1" fill="#29b6f6"/><rect x="4" y="14" width="8" height="1" fill="#29b6f6"/><polygon points="3,8 12,4 10,12 7,9 6,11 6,8" fill="#ffffff"/></svg>';
         document.getElementById('steam-icon-box').innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18"><rect x="2" y="2" width="12" height="12" fill="#1b2838"/><rect x="1" y="4" width="1" height="8" fill="#1b2838"/><rect x="14" y="4" width="1" height="8" fill="#1b2838"/><rect x="4" y="1" width="8" height="1" fill="#1b2838"/><rect x="4" y="14" width="8" height="1" fill="#1b2838"/><rect x="8" y="3" width="5" height="5" fill="#66c0f4"/><rect x="9" y="4" width="3" height="3" fill="#1b2838"/><rect x="10" y="5" width="1" height="1" fill="#ffffff"/><rect x="3" y="9" width="4" height="4" fill="#66c0f4"/><rect x="4" y="10" width="2" height="2" fill="#ffffff"/><polygon points="5,9 9,5 11,7 7,11" fill="#ffffff"/></svg>';
 
@@ -619,9 +613,6 @@
                 btn.innerText = '[ ПОКАЗАТЬ ПРАВИЛА ]';
             }
         }
-
-        document.getElementById('tg-btn-link').href = 'https://' + 't.me/' + 'mackswell2000';
-        document.getElementById('steam-btn-link').href = 'https://' + 'steamcommunity.com' + '/groups/maxwell-server-minecraft/';
 
         function copyIP() {
             const ip = document.getElementById('server-ip').innerText;
@@ -673,10 +664,8 @@
                         if (data.players && data.players.list && data.players.list.length > 0) {
                             const names = data.players.list.map(p => p.name);
                             listEl.innerHTML = 'Список игроков онлайн: ' + names.map(n => `<span class="player-tag">${n}</span>`).join('');
-                            renderVisitors(names);
                         } else {
                             listEl.innerText = online > 0 ? 'Список игроков онлайн: скрыт настройками сервера' : 'Список игроков онлайн: сейчас никого нет';
-                            renderVisitors([]);
                         }
                     } else {
                         statusEl.style.color = '#ff5555';
@@ -688,18 +677,15 @@
                         motdEl.innerText = 'Сервер выключен на Aternos';
                         barEl.style.width = '0%';
                         listEl.innerText = 'Список игроков онлайн: сервер выключен';
-                        renderVisitors([]);
                     }
                 })
                 .catch(() => {
                     statusEl.style.color = '#aaaaaa';
                     statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
                     pingEl.innerText = 'Ошибка';
-                    renderVisitors([]);
                 });
         }
 
-        renderVisitors([]);
         checkServer();
     </script>
 
