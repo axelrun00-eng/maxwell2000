@@ -226,7 +226,6 @@
             font-size: 12px;
         }
 
-        /* Пиксельные иконки внутри кнопок */
         .pixel-icon {
             width: 18px;
             height: 18px;
@@ -324,6 +323,83 @@
             color: #55ffff;
             padding: 1px 5px;
             margin: 2px;
+        }
+
+        /* Экран камеры наблюдения / видео в мониторинге */
+        .cam-monitor {
+            position: relative;
+            margin-top: 10px;
+            background-color: #050505;
+            border: 3px inset #555555;
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Экран выключенного сервера с помехами */
+        .cam-offline-screen {
+            width: 100%;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #0a0a0a;
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.04) 0px,
+                rgba(255, 255, 255, 0.04) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+        }
+
+        .cam-offline-text {
+            background-color: #330000;
+            border: 2px solid #ff5555;
+            color: #ff5555;
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 10px 20px;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px #000000;
+        }
+
+        /* Экран активной трансляции */
+        .cam-online-screen {
+            position: relative;
+            width: 100%;
+            display: none;
+        }
+
+        .cam-live-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 1px solid #ff5555;
+            color: #ff5555;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 8px;
+            z-index: 2;
+            animation: blinkLive 1.2s infinite alternate;
+        }
+
+        @keyframes blinkLive {
+            from { opacity: 1; }
+            to { opacity: 0.4; }
+        }
+
+        .cam-media {
+            display: block;
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
         }
 
         .rules-screen {
@@ -472,6 +548,10 @@
                         <td class="mon-val" id="mon-players">0 / 0</td>
                     </tr>
                     <tr>
+                        <td class="mon-label">ПИНГ СЕРВЕРА:</td>
+                        <td class="mon-val" id="mon-ping" style="color: #55ffff;">- ms</td>
+                    </tr>
+                    <tr>
                         <td class="mon-label">ВЕРСИЯ ИГРЫ:</td>
                         <td class="mon-val" id="mon-version">26.3</td>
                     </tr>
@@ -487,6 +567,22 @@
 
                 <div class="players-box" id="mon-player-list">
                     Список игроков: ожидание ответа от сервера...
+                </div>
+
+                <!-- Камера наблюдения / Видео трансляция -->
+                <div class="cam-monitor">
+                    <div class="cam-offline-screen" id="cam-offline">
+                        <div class="cam-offline-text">СЕРВЕР ВЫКЛЮЧЕН</div>
+                        <div style="color: #777777; font-size: 11px; margin-top: 8px;">[ НЕТ СИГНАЛА С КАМЕРЫ СПАВНА ]</div>
+                    </div>
+
+                    <div class="cam-online-screen" id="cam-online">
+                        <div class="cam-live-badge">● LIVE :: КАМЕРА СПАВНА</div>
+                        <!-- Если загрузишь в репозиторий файл live.mp4, будет крутиться видео; если его нет — покажет живой кадр спавна -->
+                        <video class="cam-media" id="cam-video" autoplay loop muted playsinline poster="screen.png">
+                            <source src="live.mp4" type="video/mp4">
+                        </video>
+                    </div>
                 </div>
 
                 <button class="retro-btn retro-btn-small" onclick="checkServer()">[ ОБНОВИТЬ СТАТУС ]</button>
@@ -579,7 +675,6 @@
                     </ul>
                 </div>
 
-                <!-- Кнопки с пиксельными иконками Telegram и Steam -->
                 <div class="social-buttons-row">
                     <a id="tg-btn-link" href="#" target="_blank" class="retro-btn">
                         <span class="pixel-icon" id="tg-icon-box"></span>
@@ -605,7 +700,6 @@
     </div>
 
     <script>
-        // Пиксельная иконка Telegram (бумажный самолетик)
         document.getElementById('tg-icon-box').innerHTML = `
             <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18">
                 <rect x="2" y="2" width="12" height="12" fill="#29b6f6"/>
@@ -617,7 +711,6 @@
             </svg>
         `;
 
-        // Пиксельная иконка Steam (механизм/поршень)
         document.getElementById('steam-icon-box').innerHTML = `
             <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18">
                 <rect x="2" y="2" width="12" height="12" fill="#1b2838"/>
@@ -634,7 +727,6 @@
             </svg>
         `;
 
-        // Звук клика из меню Minecraft
         let audioCtx = null;
         function playMcClick() {
             try {
@@ -682,9 +774,8 @@
             }
         }
 
-        // Сборка ссылок на Telegram и Steam
         document.getElementById('tg-btn-link').href = 'https://' + 't.me/' + 'mackswell2000';
-        document.getElementById('steam-btn-link').href = 'https://' + 'steamcommunity.com/groups/' + 'maxwell-server-minecraft/';
+        document.getElementById('steam-btn-link').href = 'https://' + 'steamcommunity.com' + 'maxwell-server-minecraft/';
 
         function copyIP() {
             const ip = document.getElementById('server-ip').innerText;
@@ -700,19 +791,24 @@
         function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
+            const pingEl = document.getElementById('mon-ping');
             const versionEl = document.getElementById('mon-version');
             const motdEl = document.getElementById('mon-motd');
             const barEl = document.getElementById('mon-bar');
             const listEl = document.getElementById('mon-player-list');
+            const camOffline = document.getElementById('cam-offline');
+            const camOnline = document.getElementById('cam-online');
 
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
 
             const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me';
+            const startTime = performance.now();
 
             fetch(apiUrl)
                 .then(response => response.json())
                 .then(data => {
+                    const pingMs = Math.round(performance.now() - startTime);
                     const verText = data.version ? String(data.version) : '';
                     const motdText = (data.motd && data.motd.clean) ? data.motd.clean.join(' ') : '';
 
@@ -721,6 +817,9 @@
                     if (data.online && !isOfflineStub) {
                         statusEl.style.color = '#00ff00';
                         statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
+
+                        pingEl.style.color = pingMs < 150 ? '#00ff00' : '#ffff55';
+                        pingEl.innerText = pingMs + ' ms';
 
                         const online = data.players ? data.players.online : 0;
                         const max = data.players ? data.players.max : 20;
@@ -731,6 +830,10 @@
 
                         versionEl.innerText = verText || '26.3';
                         motdEl.innerText = motdText || 'Сервер Maxwell';
+
+                        // Включаем экран трансляции
+                        camOffline.style.display = 'none';
+                        camOnline.style.display = 'block';
 
                         if (data.players && data.players.list && data.players.list.length > 0) {
                             const tags = data.players.list.map(p => `<span class="player-tag">${p.name}</span>`).join('');
@@ -743,16 +846,25 @@
                     } else {
                         statusEl.style.color = '#ff5555';
                         statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
+                        pingEl.style.color = '#ff5555';
+                        pingEl.innerText = 'Нет сигнала';
                         playersEl.innerText = '0 / 0';
                         versionEl.innerText = '26.3';
                         motdEl.innerText = 'Сервер выключен на Aternos';
                         barEl.style.width = '0%';
                         listEl.innerText = 'Список игроков: сервер выключен';
+
+                        // Показываем экран "СЕРВЕР ВЫКЛЮЧЕН"
+                        camOnline.style.display = 'none';
+                        camOffline.style.display = 'flex';
                     }
                 })
                 .catch(() => {
                     statusEl.style.color = '#aaaaaa';
                     statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
+                    pingEl.innerText = 'Ошибка';
+                    camOnline.style.display = 'none';
+                    camOffline.style.display = 'flex';
                 });
         }
 
