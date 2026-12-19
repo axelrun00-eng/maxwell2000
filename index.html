@@ -194,8 +194,11 @@
         }
 
         .retro-btn {
-            display: inline-block;
-            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 6px 4px 0 4px;
             padding: 6px 16px;
             font-family: 'Tahoma', sans-serif;
             font-size: 13px;
@@ -221,6 +224,23 @@
         .retro-btn-small {
             padding: 4px 10px;
             font-size: 12px;
+        }
+
+        /* Пиксельные иконки внутри кнопок */
+        .pixel-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        .social-buttons-row {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         .screenshot-frame {
@@ -306,22 +326,68 @@
             margin: 2px;
         }
 
-        .tg-rules-box {
-            background-color: #141414;
+        .rules-screen {
+            background-color: #121212;
             border: 2px inset #555555;
-            padding: 14px;
-            font-size: 15px;
+            padding: 12px;
+            margin-top: 10px;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .rules-section-header {
+            background-color: #222222;
+            border: 1px solid #444444;
+            color: #ffaa00;
             font-weight: bold;
-            color: #ffcc00;
+            padding: 4px 8px;
+            margin: 12px 0 8px 0;
         }
 
-        .tg-rules-link {
+        .rules-section-header:first-child {
+            margin-top: 0;
+        }
+
+        .rules-list {
+            list-style-type: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .rules-list li {
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #2e2e2e;
+        }
+
+        .rules-list li:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .sub-rule {
+            padding-left: 16px;
+        }
+
+        .sub-sub-rule {
+            padding-left: 32px;
+        }
+
+        .sub-sub-sub-rule {
+            padding-left: 48px;
+        }
+
+        .rule-num {
             color: #55ffff;
-            text-decoration: underline;
+            font-weight: bold;
         }
 
-        .tg-rules-link:hover {
-            color: #ffff55;
+        .punishment {
+            color: #ff5555;
+            font-weight: bold;
         }
 
         .footer {
@@ -364,7 +430,7 @@
 
     <div class="main-wrapper">
         <div class="top-marquee">
-            <marquee scrollamount="5">+++ СЕРВЕР MAXWELL [MINECRAFT 26.3] +++ ЗАХОДИ ИГРАТЬ ПРЯМО СЕЙЧАС! +++ ВСЕ НОВОСТИ И ПРАВИЛА В НАШЕМ TELEGRAM КАНАЛЕ! +++</marquee>
+            <marquee scrollamount="5">+++ СЕРВЕР MAXWELL [MINECRAFT 26.3] +++ ЗАХОДИ ИГРАТЬ ПРЯМО СЕЙЧАС! +++ ВСЕ НОВОСТИ И ПРАВИЛА В НАШЕМ TELEGRAM И STEAM! +++</marquee>
         </div>
 
         <div class="header">
@@ -427,14 +493,102 @@
             </div>
         </div>
 
+        <!-- Окно правил и соцсетей -->
         <div class="win-box">
-            <div class="win-title">:: ПРАВИЛА ПРОЕКТА</div>
+            <div class="win-title">:: ПРАВИЛА ПРОЕКТА MAXWELL</div>
             <div class="win-content">
-                <div class="tg-rules-box">
-                    <a id="tg-rules-link" href="#" target="_blank" class="tg-rules-link">Правила в телеге канале</a>
+                <button class="retro-btn retro-btn-small" id="rules-toggle-btn" onclick="toggleRules()">[ СКРЫТЬ ПРАВИЛА ]</button>
+
+                <div class="rules-screen" id="rules-container">
+                    <div class="rules-section-header">[ РАЗДЕЛ 1: ОБЩИЕ ПОЛОЖЕНИЯ И ЧАТ ]</div>
+                    <ul class="rules-list">
+                        <li>
+                            <span class="rule-num">[1.]</span> Входя на сервер, игрок соглашается с правилами сервера. Незнание правил не освобождает вас от наказания — наоборот, оно удвоится.
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[1.1.]</span> Запрещено флудить в чат. <span class="punishment">(Наказание: мут на час -> кик -> бан на день + мут на 2 недели)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[1.2.]</span> Запрещено участвовать в мошеннических/экстремистских/буллинговых схемах. <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-sub-rule">
+                            <span class="rule-num">[1.2.1.]</span> Запрещено говорить про политику и запрещенную символику (в том числе нацизм и т.п.). <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-sub-rule">
+                            <span class="rule-num">[1.2.2.]</span> Запрещено разжигать ненависть к нации. <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-sub-rule">
+                            <span class="rule-num">[1.2.3.]</span> Запрещено оскорблять ГА и Создателя. <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[1.3.]</span> Запрещено играть с читами и тому подобному ПО. <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-sub-rule">
+                            <span class="rule-num">[1.3.1.]</span> Запрещено использовать крашеры и тому подобное. <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-sub-rule">
+                            <span class="rule-num">[1.3.2.]</span> Запрещено использовать багоюзы. <span class="punishment">(Наказание: бан на месяц + исключение из участия в ивентах и кланах -> бан навсегда)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[1.4.]</span> Игроки обязаны раз в неделю заходить на официальные каналы сервера.
+                        </li>
+                    </ul>
+
+                    <div class="rules-section-header">[ РАЗДЕЛ 2: ИГРОВОЙ ПРОЦЕСС И ПОСТРОЙКИ ]</div>
+                    <ul class="rules-list">
+                        <li>
+                            <span class="rule-num">[2.]</span> Запрещается гриферить дома (искл.: Гриф-зона, ивенты). <span class="punishment">(Наказание: бан на месяц + исключение из участия в ивентах и кланах -> бан навсегда)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[2.1.]</span> Запрещается писать/рисовать/строить запрещенную символику или оскорбления/непристойности (пункт 1.2.1., 1.2.3). <span class="punishment">(Наказание: бан на месяц + мут навсегда -> Бан навсегда)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[2.2.]</span> Запрещено строить сооружения, приводящие к лагу/крашу сервера <span class="punishment">(пункт 1.3.1)</span>
+                        </li>
+                    </ul>
+
+                    <div class="rules-section-header">[ РАЗДЕЛ 3: ПРАВИЛА ДЛЯ АДМИНИСТРАЦИИ ]</div>
+                    <ul class="rules-list">
+                        <li>
+                            <span class="rule-num">[3.]</span> Админы обязаны соблюдать правила (пункт 1) и помогать игрокам. <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[3.1.]</span> Админ должен выполнять те же правила, что и обычные игроки.
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[3.2.]</span> Админу запрещается баловаться админкой, то есть использовать не по значению и для своих целей. <span class="punishment">(Наказание: бан на 800 часов + беседа + 1/2 -> бан на месяц + критическая беседа + 2/2 -> лишение привилегий)</span>
+                        </li>
+                        <li class="sub-sub-rule">
+                            <span class="rule-num">[3.2.1.]</span> Админ при кике/бане/муте обязан указать причину. <span class="punishment">(Наказание: 1/2 -> 2/2 + беседа -> лишение привилегий)</span>
+                        </li>
+                        <li class="sub-sub-rule">
+                            <span class="rule-num">[3.2.2.]</span> Админу при проверке игрока можно допрашивать только в Telegram, VK, Discord, AnyDesk и Zoom. <span class="punishment">(Наказание: лишение привилегий)</span>
+                        </li>
+                        <li class="sub-sub-sub-rule">
+                            <span class="rule-num">[3.2.2.1.]</span> У игрока при проверке дается 3 минуты на согласие и пересылку проги для связи (пункт 3.2.2). <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[3.3.]</span> Админу запрещено использовать админку как способ для краша сервера (пункт 1.3.1). <span class="punishment">(Наказание: бан навсегда)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[3.4.]</span> Админу запрещено менять ник и использовать твинк-аккаунты (искл.: разрешение ГА или Создателя). <span class="punishment">(Наказание: лишение привилегий + бан твинк-аккаунтов)</span>
+                        </li>
+                        <li class="sub-rule">
+                            <span class="rule-num">[3.5.]</span> Админу запрещено отдавать свой аккаунт с привилегиями другим людям. <span class="punishment">(Наказание: лишение привилегий)</span>
+                        </li>
+                    </ul>
                 </div>
-                <div style="margin-top: 10px;">
-                    <a id="tg-btn-link" href="#" target="_blank" class="retro-btn">[ ПЕРЕЙТИ В TELEGRAM КАНАЛ ]</a>
+
+                <!-- Кнопки с пиксельными иконками Telegram и Steam -->
+                <div class="social-buttons-row">
+                    <a id="tg-btn-link" href="#" target="_blank" class="retro-btn">
+                        <span class="pixel-icon" id="tg-icon-box"></span>
+                        <span>[ НАШ TELEGRAM ]</span>
+                    </a>
+                    <a id="steam-btn-link" href="#" target="_blank" class="retro-btn">
+                        <span class="pixel-icon" id="steam-icon-box"></span>
+                        <span>[ ГРУППА В STEAM ]</span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -450,10 +604,87 @@
         </div>
     </div>
 
-        <script>
-        const tgUrl = 'https://' + 't.me/' + 'mackswell2000';
-        document.getElementById('tg-rules-link').href = tgUrl;
-        document.getElementById('tg-btn-link').href = tgUrl;
+    <script>
+        // Пиксельная иконка Telegram (бумажный самолетик)
+        document.getElementById('tg-icon-box').innerHTML = `
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18">
+                <rect x="2" y="2" width="12" height="12" fill="#29b6f6"/>
+                <rect x="1" y="4" width="1" height="8" fill="#29b6f6"/>
+                <rect x="14" y="4" width="1" height="8" fill="#29b6f6"/>
+                <rect x="4" y="1" width="8" height="1" fill="#29b6f6"/>
+                <rect x="4" y="14" width="8" height="1" fill="#29b6f6"/>
+                <polygon points="3,8 12,4 10,12 7,9 6,11 6,8" fill="#ffffff"/>
+            </svg>
+        `;
+
+        // Пиксельная иконка Steam (механизм/поршень)
+        document.getElementById('steam-icon-box').innerHTML = `
+            <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18">
+                <rect x="2" y="2" width="12" height="12" fill="#1b2838"/>
+                <rect x="1" y="4" width="1" height="8" fill="#1b2838"/>
+                <rect x="14" y="4" width="1" height="8" fill="#1b2838"/>
+                <rect x="4" y="1" width="8" height="1" fill="#1b2838"/>
+                <rect x="4" y="14" width="8" height="1" fill="#1b2838"/>
+                <rect x="8" y="3" width="5" height="5" fill="#66c0f4"/>
+                <rect x="9" y="4" width="3" height="3" fill="#1b2838"/>
+                <rect x="10" y="5" width="1" height="1" fill="#ffffff"/>
+                <rect x="3" y="9" width="4" height="4" fill="#66c0f4"/>
+                <rect x="4" y="10" width="2" height="2" fill="#ffffff"/>
+                <polygon points="5,9 9,5 11,7 7,11" fill="#ffffff"/>
+            </svg>
+        `;
+
+        // Звук клика из меню Minecraft
+        let audioCtx = null;
+        function playMcClick() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(950, now);
+                osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.045);
+            } catch (e) {}
+        }
+
+        document.addEventListener('mousedown', function(e) {
+            if (e.target.closest('.retro-btn')) {
+                playMcClick();
+            }
+        });
+
+        function toggleRules() {
+            const box = document.getElementById('rules-container');
+            const btn = document.getElementById('rules-toggle-btn');
+            if (box.style.display === 'none') {
+                box.style.display = 'block';
+                btn.innerText = '[ СКРЫТЬ ПРАВИЛА ]';
+            } else {
+                box.style.display = 'none';
+                btn.innerText = '[ ПОКАЗАТЬ ПРАВИЛА ]';
+            }
+        }
+
+        // Сборка ссылок на Telegram и Steam
+        document.getElementById('tg-btn-link').href = 'https://' + 't.me/' + 'mackswell2000';
+        document.getElementById('steam-btn-link').href = 'https://' + 'steamcommunity.com/groups/' + 'maxwell-server-minecraft/';
 
         function copyIP() {
             const ip = document.getElementById('server-ip').innerText;
@@ -485,7 +716,6 @@
                     const verText = data.version ? String(data.version) : '';
                     const motdText = (data.motd && data.motd.clean) ? data.motd.clean.join(' ') : '';
 
-                    // Если Aternos отвечает заглушкой выключенного сервера
                     const isOfflineStub = verText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('craft.link');
 
                     if (data.online && !isOfflineStub) {
