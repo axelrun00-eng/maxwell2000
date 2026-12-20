@@ -1,3 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>:: MAXWELL [26.3] :: Официальный сайт сервера ::</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 15px;
+            background-color: #120d08;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+                url('bg.jpg'),
+                url('bg.png');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: #d4d0c8;
+            font-family: 'Tahoma', 'Courier New', monospace;
+            font-size: 13px;
+            text-align: center;
+            overflow-x: hidden;
+        }
+
+        .bees-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .pixel-bee {
+            position: absolute;
+            width: 56px;
+            height: 40px;
+            background-color: #f5c211;
+            border: 3px solid #2b1d0e;
+            box-shadow: 
+                inset 12px 0 0 #3b2615,
+                inset 20px 0 0 #f5c211,
+                inset 30px 0 0 #3b2615,
+                4px 4px 0px rgba(0,0,0,0.7);
+        }
+
+        .pixel-bee::before {
+            content: '';
+            position: absolute;
+            right: 4px;
+            top: 8px;
+            width: 10px;
+            height: 12px;
+            background-color: #111111;
+            box-shadow: inset 3px 3px 0 #55ffff;
+        }
+
+        .pixel-bee::after {
+            content: '';
+            position: absolute;
+            top: -14px;
+            left: 14px;
+            width: 24px;
+            height: 12px;
+            background-color: rgba(224, 247, 250, 0.85);
+            border: 2px solid #88c0d0;
+            animation: wingFlap 0.12s infinite alternate;
+        }
+
+        @keyframes wingFlap {
+            from { transform: scaleY(1); top: -14px; }
+            to { transform: scaleY(0.35); top: -8px; }
+        }
+
+        .bee-1 {
+            top: 10%;
+            left: -80px;
+            animation: flyRight 20s linear infinite, bob 1.6s ease-in-out infinite alternate;
+        }
+
+        .bee-2 {
+            top: 38%;
+            right: -80px;
+            transform: scaleX(-1);
+            animation: flyLeft 26s linear infinite, bob 2.0s ease-in-out infinite alternate;
+        }
+
+        .bee-3 {
+            top: 68%;
+            left: -80px;
+            animation: flyRight 18s linear 4s infinite, bob 1.4s ease-in-out infinite alternate;
+        }
+
+        .bee-4 {
+            top: 85%;
+            right: -80px;
+            transform: scaleX(-1);
+            animation: flyLeft 23s linear 7s infinite, bob 1.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes flyRight {
+            0% { left: -90px; }
+            100% { left: calc(100% + 90px); }
+        }
+
+        @keyframes flyLeft {
+            0% { right: -90px; }
+            100% { right: calc(100% + 90px); }
+        }
+
+        @keyframes bob {
+            from { margin-top: -14px; }
+            to { margin-top: 14px; }
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 680px;
+            margin: 10px auto;
+            background-color: #2b2b2b;
+            border: 4px outset #777777;
+            box-shadow: 10px 10px 0px #000000;
+            padding: 8px;
+        }
+
+        .top-marquee {
+            background-color: #000000;
+            border: 2px inset #666666;
+            color: #00ff00;
+            padding: 4px;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .header {
+            background-color: #4d3319;
+            border-top: 14px solid #59a82d;
+            border-left: 3px outset #7a5229;
+            border-right: 3px outset #332211;
+            border-bottom: 4px outset #26190d;
+            padding: 20px 10px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 46px;
+            color: #e0e0e0;
+            text-shadow: 3px 3px 0px #111111, -1px -1px 0px #ffffff;
+            letter-spacing: 5px;
+        }
+
+        .win-title {
+            background: linear-gradient(90deg, #1b4d1b, #3a7a3a);
+            color: #ffffff;
+            font-weight: bold;
+            text-align: left;
+            padding: 4px 8px;
+            border-bottom: 2px solid #000000;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .win-box {
+            background-color: #1f1f1f;
+            border: 3px outset #5c5c5c;
+            margin-bottom: 12px;
+        }
+
+        .win-content {
+            padding: 12px;
+        }
+
+        .ip-screen {
+            background-color: #000000;
+            border: 2px inset #666666;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        .ip-text {
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            color: #00ff00;
+            font-weight: bold;
+            word-break: break-all;
+        }
+
+        .retro-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 6px 4px 0 4px;
+            padding: 6px 16px;
+            font-family: 'Tahoma', sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #5a5a5a;
+            border: 3px outset #999999;
+            text-shadow: 1px 1px 0px #000000;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .retro-btn:hover {
+            background-color: #4b7332;
+            border-color: #82b85e;
+            color: #ffff55;
+        }
+
+        .retro-btn:active {
+            border-style: inset;
+        }
+
+        .retro-btn-small {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        .screenshot-frame {
+            background-color: #000000;
+            border: 3px inset #666666;
+            padding: 6px;
+            display: inline-block;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .screenshot-img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #333333;
+        }
+
+        .screenshot-caption {
+            margin-top: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #aaaaaa;
+        }
+
+        .mon-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #121212;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .mon-table td {
+            border: 1px solid #3a3a3a;
+            padding: 6px 8px;
+        }
+
+        .mon-label {
+            color: #aaaaaa;
+            width: 44%;
+            background-color: #181818;
+        }
+
+        .mon-val {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 14px;
+            background-color: #000000;
+            border: 2px inset #555555;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #00cc00;
+            transition: width 0.4s;
+        }
+
+        .players-box {
+            margin-top: 8px;
+            background-color: #0d0d0d;
+            border: 1px inset #444444;
+            padding: 6px;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #bbbbbb;
+        }
+
+        .player-tag {
+            display: inline-block;
+            background-color: #222222;
+            border: 1px solid #555555;
+            color: #55ffff;
+            padding: 1px 5px;
+            margin: 2px;
+        }
+
+        .donate-link {
+            color: #55ffff;
+            text-decoration: underline;
+        }
+
+        .donate-link:hover {
+            color: #ffff55;
+        }
+
+        .rules-screen {
+            background-color: #121212;
+            border: 2px inset #555555;
+            padding: 12px;
+            margin-top: 10px;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .rules-section-header {
+            background-color: #222222;
+            border: 1px solid #444444;
+            color: #ffaa00;
+            font-weight: bold;
+            padding: 4px 8px;
+            margin: 12px 0 8px 0;
+        }
+
+        .rules-section-header:first-child {
+            margin-top: 0;
+        }
+
+        .rules-list {
+            list-style-type: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .rules-list li {
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #2e2e2e;
+        }
+
+        .rules-list li:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .sub-rule {
+            padding-left: 16px;
+        }
+
+        .sub-sub-rule {
+            padding-left: 32px;
+        }
+
+        .sub-sub-sub-rule {
+            padding-left: 48px;
+        }
+
+        .rule-num {
+            color: #55ffff;
+            font-weight: bold;
+        }
+
+        .punishment {
+            color: #ff5555;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 10px;
+            padding: 8px;
+            background-color: #1a1a1a;
+            border: 2px inset #444444;
+            font-size: 11px;
+            color: #888888;
+        }
+
+        .badges-row {
+            margin: 8px 0;
+        }
+
+        .badge-88x31 {
+            display: inline-block;
+            width: 88px;
+            height: 31px;
+            line-height: 29px;
+            background-color: #000000;
+            border: 2px outset #666666;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: bold;
+            margin: 2px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bees-layer">
+        <div class="pixel-bee bee-1"></div>
+        <div class="pixel-bee bee-2"></div>
+        <div class="pixel-bee bee-3"></div>
+        <div class="pixel-bee bee-4"></div>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="top-marquee">
+            <marquee scrollamount="5">+++ СЕРВЕР MAXWELL [MINECRAFT 26.3] +++ ЗАХОДИ ИГРАТЬ ПРЯМО СЕЙЧАС! +++ ВСЕ НОВОСТИ И ПРАВИЛА В НАШЕМ TELEGRAM И STEAM! +++</marquee>
+        </div>
+
+        <div class="header">
+            <h1>MAXWELL</h1>
+        </div>
+
+        <div class="win-box">
+            <div class="win-title">:: ПОДКЛЮЧЕНИЕ К СЕРВЕРУ (ВЕРСИЯ 26.3)</div>
+            <div class="win-content">
+                <div style="color: #bbbbbb;">Скопируй этот адрес и вставь в сетевую игру Minecraft:</div>
+                <div class="ip-screen">
+                    <div class="ip-text" id="server-ip">Macswell2000.aternos.me</div>
+                </div>
+                <button class="retro-btn" onclick="copyIP()">[ СКОПИРОВАТЬ IP ]</button>
+                <div id="copy-status" style="color: #00ff00; margin-top: 6px; height: 16px; font-weight: bold;"></div>
+            </div>
+        </div>
+
+        <div class="win-box">
+            <div class="win-title">:: СКРИНШОТ С СЕРВЕРА</div>
+            <div class="win-content">
+                <div class="screenshot-frame">
+                    <img src="screen.png" alt="Скриншот сервера Maxwell" class="screenshot-img" onerror="this.src='screen.jpg'; this.onerror=null;">
+                </div>
+                <div class="screenshot-caption">[ Снимок из мира Maxwell • Версия 26.3 ]</div>
+            </div>
+        </div>
+
+        <div class="win-box">
+            <div class="win-title">:: ПОДРОБНЫЙ МОНИТОРИНГ СЕРВЕРА</div>
+            <div class="win-content">
+                <table class="mon-table">
+                    <tr>
+                        <td class="mon-label">СТАТУС СЕРВЕРА:</td>
+                        <td class="mon-val" id="mon-status" style="color: #ffff55;">[ ПРОВЕРКА... ]</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ОНЛАЙН / СЛОТЫ:</td>
+                        <td class="mon-val" id="mon-players">0 / 0 (0%)</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ЗАДЕРЖКА (ПИНГ):</td>
+                        <td class="mon-val" id="mon-ping" style="color: #55ffff;">- ms</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ВЕРСИЯ И ПРОТОКОЛ:</td>
+                        <td class="mon-val" id="mon-version">26.3</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ЯДРО / СБОРКА:</td>
+                        <td class="mon-val" id="mon-software" style="color: #ffaa00;">Purpur / Paper</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">АКТИВНЫЙ АДРЕС:</td>
+                        <td class="mon-val" id="mon-hostport" style="color: #55ffff;">Macswell2000.aternos.me</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ОПИСАНИЕ (MOTD):</td>
+                        <td class="mon-val" id="mon-motd" style="color: #cccccc;">Загрузка...</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">УЗЕЛ / ОБНОВЛЕНО:</td>
+                        <td class="mon-val" id="mon-source" style="color: #888888;">Ожидание...</td>
+                    </tr>
+                </table>
+
+                <div class="progress-bg">
+                    <div class="progress-fill" id="mon-bar"></div>
+                </div>
+
+                <div class="players-box" id="mon-player-list">
+                    Список игроков онлайн: ожидание ответа от сервера...
+                </div>
+
+                <button class="retro-btn retro-btn-small" onclick="checkServer()">[ ОБНОВИТЬ СТАТУС ]</button>
+            </div>
+        </div>
+
+        <div class="win-box">
+            <div class="win-title">:: КУПИТЬ ПРИВИЛЕГИИ</div>
+            <div class="win-content">
+                <div style="background-color: #141414; border: 2px inset #555555; padding: 14px; font-size: 14px; font-weight: bold;">
+                    <a id="donate-bot-link" href="#" target="_blank" class="donate-link">Хотите приобрести привилегию? Напишите чат-боту в Telegram</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="win-box">
+            <div class="win-title">:: ОФИЦИАЛЬНАЯ ГРУППА STEAM [MWiM]</div>
+            <div class="win-content">
+                <div style="background-color: #171a21; border: 2px inset #4b617a; padding: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; text-align: left;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img id="steam-group-avatar" src="" alt="Аватар группы Steam" style="width: 64px; height: 64px; border: 2px solid #66c0f4;">
+                        <div>
+                            <div style="color: #ffffff; font-size: 15px; font-weight: bold;">Сервер Maxwell в Майнкрафт <span style="color: #66c0f4;">[MWiM]</span></div>
+                            <div style="color: #8f98a0; font-size: 12px; margin-top: 4px;">Сообщество игроков сервера • Основана 19 декабря</div>
+                            <div style="color: #a4d007; font-size: 12px; margin-top: 2px;">● Открытая группа Steam</div>
+                        </div>
+                    </div>
+                    <div>
+                        <a id="steam-card-link" href="#" target="_blank" class="retro-btn" style="margin: 0;">[ ВСТУПИТЬ В ГРУППУ ]</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="win-box">
+            <div class="win-title">:: ПРАВИЛА ПРОЕКТА MAXWELL</div>
+            <div class="win-content">
+                <button class="retro-btn retro-btn-small" id="rules-toggle-btn" onclick="toggleRules()">[ СКРЫТЬ ПРАВИЛА ]</button>
+
+                <div class="rules-screen" id="rules-container">
+                    <div class="rules-section-header">[ РАЗДЕЛ 1: ОБЩИЕ ПОЛОЖЕНИЯ И ЧАТ ]</div>
+                    <ul class="rules-list">
+                        <li><span class="rule-num">[1.]</span> Входя на сервер, игрок соглашается с правилами сервера. Незнание правил не освобождает вас от наказания — наоборот, оно удвоится.</li>
+                        <li class="sub-rule"><span class="rule-num">[1.1.]</span> Запрещено флудить в чат. <span class="punishment">(Наказание: мут на час -> кик -> бан на день + мут на 2 недели)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[1.2.]</span> Запрещено участвовать в мошеннических/экстремистских/буллинговых схемах. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.2.1.]</span> Запрещено говорить про политику и запрещенную символику (в том числе нацизм и т.п.). <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.2.2.]</span> Запрещено разжигать ненависть к нации. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.2.3.]</span> Запрещено оскорблять ГА и Создателя. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[1.3.]</span> Запрещено играть с читами и тому подобному ПО. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.3.1.]</span> Запрещено использовать крашеры и тому подобное. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[1.3.2.]</span> Запрещено использовать багоюзы. <span class="punishment">(Наказание: бан на месяц + исключение из участия в ивентах и кланах -> бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[1.4.]</span> Игроки обязаны раз в неделю заходить на официальные каналы сервера.</li>
+                    </ul>
+
+                    <div class="rules-section-header">[ РАЗДЕЛ 2: ИГРОВОЙ ПРОЦЕСС И ПОСТРОЙКИ ]</div>
+                    <ul class="rules-list">
+                        <li><span class="rule-num">[2.]</span> Запрещается гриферить дома (искл.: Гриф-зона, ивенты). <span class="punishment">(Наказание: бан на месяц + исключение из участия в ивентах и кланах -> бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[2.1.]</span> Запрещается писать/рисовать/строить запрещенную символику или оскорбления/непристойности (пункт 1.2.1., 1.2.3). <span class="punishment">(Наказание: бан на месяц + мут навсегда -> Бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[2.2.]</span> Запрещено строить сооружения, приводящие к лагу/крашу сервера <span class="punishment">(пункт 1.3.1)</span></li>
+                    </ul>
+
+                    <div class="rules-section-header">[ РАЗДЕЛ 3: ПРАВИЛА ДЛЯ АДМИНИСТРАЦИИ ]</div>
+                    <ul class="rules-list">
+                        <li><span class="rule-num">[3.]</span> Админы обязаны соблюдать правила (пункт 1) и помогать игрокам. <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[3.1.]</span> Админ должен выполнять те же правила, что и обычные игроки.</li>
+                        <li class="sub-rule"><span class="rule-num">[3.2.]</span> Админу запрещается баловаться админкой, то есть использовать не по значению и для своих целей. <span class="punishment">(Наказание: бан на 800 часов + беседа + 1/2 -> бан на месяц + критическая беседа + 2/2 -> лишение привилегий)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[3.2.1.]</span> Админ при кике/бане/муте обязан указать причину. <span class="punishment">(Наказание: 1/2 -> 2/2 + беседа -> лишение привилегий)</span></li>
+                        <li class="sub-sub-rule"><span class="rule-num">[3.2.2.]</span> Админу при проверке игрока можно допрашивать только в Telegram, VK, Discord, AnyDesk и Zoom. <span class="punishment">(Наказание: лишение привилегий)</span></li>
+                        <li class="sub-sub-sub-rule"><span class="rule-num">[3.2.2.1.]</span> У игрока при проверке дается 3 минуты на согласие и пересылку проги для связи (пункт 3.2.2). <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[3.3.]</span> Админу запрещено использовать админку как способ для краша сервера (пункт 1.3.1). <span class="punishment">(Наказание: бан навсегда)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[3.4.]</span> Админу запрещено менять ник и использовать твинк-аккаунты (искл.: разрешение ГА или Создателя). <span class="punishment">(Наказание: лишение привилегий + бан твинк-аккаунтов)</span></li>
+                        <li class="sub-rule"><span class="rule-num">[3.5.]</span> Админу запрещено отдавать свой аккаунт с привилегиями другим людям. <span class="punishment">(Наказание: лишение привилегий)</span></li>
+                    </ul>
+                </div>
+
+                <div style="margin-top: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;">
+                    <a id="tg-btn-link" href="#" target="_blank" class="retro-btn" style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span id="tg-icon-box" style="display: inline-block; width: 18px; height: 18px;"></span>
+                        <span>[ НАШ TELEGRAM ]</span>
+                    </a>
+                    <a id="steam-btn-link" href="#" target="_blank" class="retro-btn" style="display: inline-flex; align-items: center; gap: 8px;">
+                        <span id="steam-icon-box" style="display: inline-block; width: 18px; height: 18px;"></span>
+                        <span>[ ГРУППА В STEAM ]</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="badges-row">
+                <span class="badge-88x31">MC 26.3</span>
+                <span class="badge-88x31" style="color: #55ffff;">ATERNOS</span>
+                <span class="badge-88x31" style="color: #ffff55;">HTML 4.01</span>
+            </div>
+            <div>MAXWELL SERVER © 2026 | ALL RIGHTS RESERVED</div>
+            <div style="margin-top: 4px; color: #00ff00; font-family: 'Courier New', monospace;">[ СЧЕТЧИК ПОСЕЩЕНИЙ: 001337 ]</div>
+        </div>
+    </div>
+
+    <script>
+        const steamGroupUrl = 'https://' + 'steamcommunity.com' + '/groups/maxwell-server-minecraft/';
+        const tgChannelUrl = 'https://' + 't.me/' + 'mackswell2000';
+
+        document.getElementById('steam-card-link').href = steamGroupUrl;
+        document.getElementById('steam-btn-link').href = steamGroupUrl;
+        document.getElementById('tg-btn-link').href = tgChannelUrl;
+        document.getElementById('donate-bot-link').href = tgChannelUrl;
+        document.getElementById('steam-group-avatar').src = 'https://' + 'steamstatic.com' + '52e4c14aac23400147737937ab08b65bc58e1380_full.jpg';
+
+        document.getElementById('tg-icon-box').innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18"><rect x="2" y="2" width="12" height="12" fill="#29b6f6"/><rect x="1" y="4" width="1" height="8" fill="#29b6f6"/><rect x="14" y="4" width="1" height="8" fill="#29b6f6"/><rect x="4" y="1" width="8" height="1" fill="#29b6f6"/><rect x="4" y="14" width="8" height="1" fill="#29b6f6"/><polygon points="3,8 12,4 10,12 7,9 6,11 6,8" fill="#ffffff"/></svg>';
+        document.getElementById('steam-icon-box').innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18"><rect x="2" y="2" width="12" height="12" fill="#1b2838"/><rect x="1" y="4" width="1" height="8" fill="#1b2838"/><rect x="14" y="4" width="1" height="8" fill="#1b2838"/><rect x="4" y="1" width="8" height="1" fill="#1b2838"/><rect x="4" y="14" width="8" height="1" fill="#1b2838"/><rect x="8" y="3" width="5" height="5" fill="#66c0f4"/><rect x="9" y="4" width="3" height="3" fill="#1b2838"/><rect x="10" y="5" width="1" height="1" fill="#ffffff"/><rect x="3" y="9" width="4" height="4" fill="#66c0f4"/><rect x="4" y="10" width="2" height="2" fill="#ffffff"/><polygon points="5,9 9,5 11,7 7,11" fill="#ffffff"/></svg>';
+
+        let audioCtx = null;
+        function playMcClick() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(950, now);
+                osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.045);
+            } catch (e) {}
+        }
+
+        document.addEventListener('mousedown', function(e) {
+            if (e.target.closest('.retro-btn') || e.target.closest('.donate-link')) playMcClick();
+        });
+
+        function toggleRules() {
+            const box = document.getElementById('rules-container');
+            const btn = document.getElementById('rules-toggle-btn');
+            if (box.style.display === 'none') {
+                box.style.display = 'block';
+                btn.innerText = '[ СКРЫТЬ ПРАВИЛА ]';
+            } else {
+                box.style.display = 'none';
+                btn.innerText = '[ ПОКАЗАТЬ ПРАВИЛА ]';
+            }
+        }
+
+        function copyIP() {
+            const ip = document.getElementById('server-ip').innerText;
+            navigator.clipboard.writeText(ip).then(() => {
+                const status = document.getElementById('copy-status');
+                status.innerText = '>> АДРЕС СКОПИРОВАН В БУФЕР ОБМЕНА! <<';
+                setTimeout(() => { status.innerText = ''; }, 3000);
+            });
+        }
+
+        function getTimeString() {
+            const now = new Date();
+            return now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
         async function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
@@ -123,3 +783,7 @@
         }
 
         checkServer();
+    </script>
+
+</body>
+</html>
