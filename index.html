@@ -266,7 +266,7 @@
 
         .mon-label {
             color: #aaaaaa;
-            width: 42%;
+            width: 44%;
             background-color: #181818;
         }
 
@@ -453,28 +453,40 @@
         </div>
 
         <div class="win-box">
-            <div class="win-title">:: МОНИТОРИНГ СЕРВЕРА В РЕАЛЬНОМ ВРЕМЕНИ</div>
+            <div class="win-title">:: ПОДРОБНЫЙ МОНИТОРИНГ СЕРВЕРА</div>
             <div class="win-content">
                 <table class="mon-table">
                     <tr>
-                        <td class="mon-label">СТАТУС:</td>
+                        <td class="mon-label">СТАТУС СЕРВЕРА:</td>
                         <td class="mon-val" id="mon-status" style="color: #ffff55;">[ ПРОВЕРКА... ]</td>
                     </tr>
                     <tr>
-                        <td class="mon-label">ОНЛАЙН ИГРОКОВ:</td>
-                        <td class="mon-val" id="mon-players">0 / 0</td>
+                        <td class="mon-label">ОНЛАЙН / СЛОТЫ:</td>
+                        <td class="mon-val" id="mon-players">0 / 0 (0%)</td>
                     </tr>
                     <tr>
-                        <td class="mon-label">ПИНГ СЕРВЕРА:</td>
+                        <td class="mon-label">ЗАДЕРЖКА (ПИНГ):</td>
                         <td class="mon-val" id="mon-ping" style="color: #55ffff;">- ms</td>
                     </tr>
                     <tr>
-                        <td class="mon-label">ВЕРСИЯ ИГРЫ:</td>
+                        <td class="mon-label">ВЕРСИЯ И ПРОТОКОЛ:</td>
                         <td class="mon-val" id="mon-version">26.3</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ЯДРО / СБОРКА:</td>
+                        <td class="mon-val" id="mon-software" style="color: #ffaa00;">Purpur / Paper</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">ХОСТ И ПОРТ:</td>
+                        <td class="mon-val" id="mon-hostport" style="color: #55ffff;">Macswell2000.aternos.me:34146</td>
                     </tr>
                     <tr>
                         <td class="mon-label">ОПИСАНИЕ (MOTD):</td>
                         <td class="mon-val" id="mon-motd" style="color: #cccccc;">Загрузка...</td>
+                    </tr>
+                    <tr>
+                        <td class="mon-label">УЗЕЛ / ОБНОВЛЕНО:</td>
+                        <td class="mon-val" id="mon-source" style="color: #888888;">Ожидание...</td>
                     </tr>
                 </table>
 
@@ -587,7 +599,6 @@
     </div>
 
     <script>
-        // Ссылки и аватарка
         const steamGroupUrl = 'https://' + 'steamcommunity.com' + '/groups/maxwell-server-minecraft/';
         const tgChannelUrl = 'https://' + 't.me/' + 'mackswell2000';
 
@@ -597,7 +608,6 @@
         document.getElementById('donate-bot-link').href = tgChannelUrl;
         document.getElementById('steam-group-avatar').src = 'https://' + 'steamstatic.com' + '52e4c14aac23400147737937ab08b65bc58e1380_full.jpg';
 
-        // Пиксельные иконки
         document.getElementById('tg-icon-box').innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18"><rect x="2" y="2" width="12" height="12" fill="#29b6f6"/><rect x="1" y="4" width="1" height="8" fill="#29b6f6"/><rect x="14" y="4" width="1" height="8" fill="#29b6f6"/><rect x="4" y="1" width="8" height="1" fill="#29b6f6"/><rect x="4" y="14" width="8" height="1" fill="#29b6f6"/><polygon points="3,8 12,4 10,12 7,9 6,11 6,8" fill="#ffffff"/></svg>';
         document.getElementById('steam-icon-box').innerHTML = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18"><rect x="2" y="2" width="12" height="12" fill="#1b2838"/><rect x="1" y="4" width="1" height="8" fill="#1b2838"/><rect x="14" y="4" width="1" height="8" fill="#1b2838"/><rect x="4" y="1" width="8" height="1" fill="#1b2838"/><rect x="4" y="14" width="8" height="1" fill="#1b2838"/><rect x="8" y="3" width="5" height="5" fill="#66c0f4"/><rect x="9" y="4" width="3" height="3" fill="#1b2838"/><rect x="10" y="5" width="1" height="1" fill="#ffffff"/><rect x="3" y="9" width="4" height="4" fill="#66c0f4"/><rect x="4" y="10" width="2" height="2" fill="#ffffff"/><polygon points="5,9 9,5 11,7 7,11" fill="#ffffff"/></svg>';
 
@@ -646,67 +656,166 @@
             });
         }
 
-        function checkServer() {
+        function getTimeString() {
+            const now = new Date();
+            return now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        async function checkServer() {
             const statusEl = document.getElementById('mon-status');
             const playersEl = document.getElementById('mon-players');
             const pingEl = document.getElementById('mon-ping');
             const versionEl = document.getElementById('mon-version');
+            const softEl = document.getElementById('mon-software');
+            const hostPortEl = document.getElementById('mon-hostport');
             const motdEl = document.getElementById('mon-motd');
+            const sourceEl = document.getElementById('mon-source');
             const barEl = document.getElementById('mon-bar');
             const listEl = document.getElementById('mon-player-list');
 
             statusEl.style.color = '#ffff55';
             statusEl.innerText = '[ ПРОВЕРКА... ]';
 
-            const apiUrl = 'https://' + 'api.mcsrvstat.us/3/' + 'Macswell2000.aternos.me';
-            const startTime = performance.now();
+            const host = 'Macswell2000.aternos.me';
 
-            fetch(apiUrl)
-                .then(response => response.json())
-                .then(data => {
-                    const pingMs = Math.round(performance.now() - startTime);
-                    const verText = data.version ? String(data.version) : '';
-                    const motdText = (data.motd && data.motd.clean) ? data.motd.clean.join(' ') : '';
-                    const isOfflineStub = verText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('offline') || motdText.toLowerCase().includes('craft.link');
+            function showOnline(info) {
+                statusEl.style.color = '#00ff00';
+                statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
 
-                    if (data.online && !isOfflineStub) {
-                        statusEl.style.color = '#00ff00';
-                        statusEl.innerText = '● ОНЛАЙН (РАБОТАЕТ)';
-                        pingEl.style.color = pingMs < 150 ? '#00ff00' : '#ffff55';
-                        pingEl.innerText = pingMs + ' ms';
+                pingEl.style.color = info.ping < 180 ? '#00ff00' : '#ffff55';
+                pingEl.innerText = info.ping + ' ms';
 
-                        const online = data.players ? data.players.online : 0;
-                        const max = data.players ? data.players.max : 20;
-                        playersEl.innerText = `${online} из ${max}`;
+                const percent = info.max > 0 ? Math.min(100, Math.round((info.online / info.max) * 100)) : 0;
+                playersEl.innerText = `${info.online} / ${info.max} (${percent}%)`;
+                barEl.style.width = percent + '%';
 
-                        const percent = max > 0 ? Math.min(100, Math.round((online / max) * 100)) : 0;
-                        barEl.style.width = percent + '%';
-                        versionEl.innerText = verText || '26.3';
-                        motdEl.innerText = motdText || 'Сервер Maxwell';
+                versionEl.innerText = info.protocol ? `${info.version} (Протокол ${info.protocol})` : (info.version || '26.3');
+                softEl.innerText = info.software || 'Purpur / Paper';
+                hostPortEl.innerText = info.port ? `${host}:${info.port}` : 'Macswell2000.aternos.me:34146';
+                motdEl.innerText = info.motd || 'Сервер Maxwell';
+                sourceEl.innerText = `${info.source} • в ${getTimeString()}`;
 
-                        if (data.players && data.players.list && data.players.list.length > 0) {
-                            const names = data.players.list.map(p => p.name);
-                            listEl.innerHTML = 'Список игроков онлайн: ' + names.map(n => `<span class="player-tag">${n}</span>`).join('');
-                        } else {
-                            listEl.innerText = online > 0 ? 'Список игроков онлайн: скрыт настройками сервера' : 'Список игроков онлайн: сейчас никого нет';
-                        }
+                if (info.names && info.names.length > 0) {
+                    listEl.innerHTML = 'Список игроков онлайн: ' + info.names.map(n => `<span class="player-tag">${n}</span>`).join('');
+                } else {
+                    listEl.innerText = info.online > 0 ? 'Список игроков онлайн: скрыт настройками сервера' : 'Список игроков онлайн: сейчас никого нет';
+                }
+            }
+
+            function showOffline(sourceName) {
+                statusEl.style.color = '#ff5555';
+                statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
+                pingEl.style.color = '#ff5555';
+                pingEl.innerText = 'Нет сигнала';
+                playersEl.innerText = '0 / 0 (0%)';
+                versionEl.innerText = '26.3';
+                softEl.innerText = 'Ожидание запуска';
+                hostPortEl.innerText = 'Macswell2000.aternos.me:34146';
+                motdEl.innerText = 'Сервер выключен на Aternos';
+                sourceEl.innerText = `${sourceName} • в ${getTimeString()}`;
+                barEl.style.width = '0%';
+                listEl.innerText = 'Список игроков онлайн: сервер выключен';
+            }
+
+            // 1. Узел #1: mcstatus.io
+            try {
+                const t1 = performance.now();
+                const r1 = await fetch('https://' + 'api.mcstatus.io/v2/status/java/' + host);
+                if (r1.ok) {
+                    const d1 = await r1.json();
+                    const ping1 = Math.round(performance.now() - t1);
+                    const ver1 = (d1.version && d1.version.name_clean) ? d1.version.name_clean : '';
+                    const motd1 = (d1.motd && d1.motd.clean) ? d1.motd.clean : '';
+                    const stub1 = ver1.toLowerCase().includes('offline') || motd1.toLowerCase().includes('offline') || motd1.toLowerCase().includes('craft.link');
+
+                    if (d1.online && !stub1) {
+                        const names1 = (d1.players && d1.players.list) ? d1.players.list.map(p => p.name_clean || p.name) : [];
+                        showOnline({
+                            online: d1.players ? d1.players.online : 0,
+                            max: d1.players ? d1.players.max : 20,
+                            ping: ping1,
+                            version: ver1,
+                            protocol: d1.version ? d1.version.protocol : '',
+                            software: d1.software || 'Purpur / Paper',
+                            port: d1.port || '',
+                            motd: motd1,
+                            names: names1,
+                            source: 'Узел #1 (mcstatus)'
+                        });
                     } else {
-                        statusEl.style.color = '#ff5555';
-                        statusEl.innerText = '■ ОФФЛАЙН (СЕРВЕР СПИТ)';
-                        pingEl.style.color = '#ff5555';
-                        pingEl.innerText = 'Нет сигнала';
-                        playersEl.innerText = '0 / 0';
-                        versionEl.innerText = '26.3';
-                        motdEl.innerText = 'Сервер выключен на Aternos';
-                        barEl.style.width = '0%';
-                        listEl.innerText = 'Список игроков онлайн: сервер выключен';
+                        showOffline('Узел #1 (mcstatus)');
                     }
-                })
-                .catch(() => {
-                    statusEl.style.color = '#aaaaaa';
-                    statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
-                    pingEl.innerText = 'Ошибка';
-                });
+                    return;
+                }
+            } catch (e) {}
+
+            // 2. Узел #2: mcsrvstat.us
+            try {
+                const t2 = performance.now();
+                const r2 = await fetch('https://' + 'api.mcsrvstat.us/3/' + host);
+                if (r2.ok) {
+                    const d2 = await r2.json();
+                    const ping2 = Math.round(performance.now() - t2);
+                    const ver2 = d2.version ? String(d2.version) : '';
+                    const motd2 = (d2.motd && d2.motd.clean) ? d2.motd.clean.join(' ') : '';
+                    const stub2 = ver2.toLowerCase().includes('offline') || motd2.toLowerCase().includes('offline') || motd2.toLowerCase().includes('craft.link');
+
+                    if (d2.online && !stub2) {
+                        const names2 = (d2.players && d2.players.list) ? d2.players.list.map(p => p.name) : [];
+                        showOnline({
+                            online: d2.players ? d2.players.online : 0,
+                            max: d2.players ? d2.players.max : 20,
+                            ping: ping2,
+                            version: ver2,
+                            protocol: (d2.protocol && d2.protocol.version) ? d2.protocol.version : '',
+                            software: d2.software || 'Purpur / Paper',
+                            port: d2.port || '',
+                            motd: motd2,
+                            names: names2,
+                            source: 'Узел #2 (mcsrvstat)'
+                        });
+                    } else {
+                        showOffline('Узел #2 (mcsrvstat)');
+                    }
+                    return;
+                }
+            } catch (e) {}
+
+            // 3. Узел #3: mcapi.us
+            try {
+                const t3 = performance.now();
+                const r3 = await fetch('https://' + 'mcapi.us/server/status?ip=' + host);
+                if (r3.ok) {
+                    const d3 = await r3.json();
+                    const ping3 = Math.round(performance.now() - t3);
+                    const ver3 = (d3.server && d3.server.name) ? d3.server.name : '';
+                    const motd3 = d3.motd || '';
+                    const stub3 = ver3.toLowerCase().includes('offline') || motd3.toLowerCase().includes('offline') || motd3.toLowerCase().includes('craft.link');
+
+                    if (d3.online && !stub3) {
+                        showOnline({
+                            online: d3.players ? d3.players.now : 0,
+                            max: d3.players ? d3.players.max : 20,
+                            ping: ping3,
+                            version: ver3,
+                            protocol: (d3.server && d3.server.protocol) ? d3.server.protocol : '',
+                            software: 'Purpur / Paper',
+                            port: '',
+                            motd: motd3,
+                            names: [],
+                            source: 'Узел #3 (mcapi)'
+                        });
+                    } else {
+                        showOffline('Узел #3 (mcapi)');
+                    }
+                    return;
+                }
+            } catch (e) {}
+
+            statusEl.style.color = '#aaaaaa';
+            statusEl.innerText = '[ ОШИБКА СВЯЗИ С МОНИТОРИНГОМ ]';
+            pingEl.innerText = 'Ошибка';
+            sourceEl.innerText = `Все 3 узла недоступны • в ${getTimeString()}`;
         }
 
         checkServer();
